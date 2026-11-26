@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" width="800" height="640" role="img" aria-label="WARM SAND">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EFE5D4"/>
+      <stop offset="100%" stop-color="#E2D1B7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="640" fill="url(#bg)"/>
+  <circle cx="140" cy="120" r="110" fill="#B68A5E" opacity="0.08"/>
+  
+      <ellipse cx="400" cy="435" rx="235" ry="26" fill="#3B2A20" opacity="0.08"/>
+      <path d="M165 340 C165 265, 225 230, 400 230 C575 230, 635 265, 635 340 C635 395, 590 420, 400 420 C210 420, 165 395, 165 340 Z" fill="#E8D7BD" stroke="#3B2A20" stroke-width="2"/>
+      <path d="M210 315 Q400 355 590 315" fill="none" stroke="#B68A5E" stroke-width="2" opacity="0.65"/>
+      <path d="M235 280 Q400 310 565 280" fill="none" stroke="#3B2A20" stroke-width="1.2" stroke-dasharray="5 6" opacity="0.3"/>
+    
+  <text x="400" y="535" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="4" fill="#3B2A20">WARM SAND</text>
+  <text x="400" y="566" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" letter-spacing="1.5" fill="#7A5A3E">Organic Combed Cotton</text>
+</svg>

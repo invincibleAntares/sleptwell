@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" width="800" height="640" role="img" aria-label="DESIGN WALKTHROUGH">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B2A20"/>
+      <stop offset="100%" stop-color="#553E30"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="640" fill="url(#bg)"/>
+  <circle cx="140" cy="120" r="110" fill="#B68A5E" opacity="0.08"/>
+  
+      <rect x="160" y="190" width="480" height="260" rx="24" fill="none" stroke="#B68A5E" stroke-width="1.5" opacity="0.5"/>
+      <circle cx="400" cy="320" r="46" fill="#B68A5E" opacity="0.92"/>
+      <polygon points="388,300 388,340 422,320" fill="#FAF6F0"/>
+    
+  <text x="400" y="535" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="4" fill="#FAF6F0">DESIGN WALKTHROUGH</text>
+  <text x="400" y="566" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" letter-spacing="1.5" fill="#E4D5BE">0:45 · Inside the Contour</text>
+</svg>

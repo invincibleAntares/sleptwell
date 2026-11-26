@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" width="800" height="640" role="img" aria-label="SIDE SLEEPER CONTOUR">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F3ECE1"/>
+      <stop offset="100%" stop-color="#E5D7C2"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="640" fill="url(#bg)"/>
+  <circle cx="140" cy="120" r="110" fill="#B68A5E" opacity="0.08"/>
+  
+      <ellipse cx="400" cy="430" rx="220" ry="22" fill="#3B2A20" opacity="0.08"/>
+      <path d="M160 390 C160 280, 230 225, 315 245 C375 260, 415 295, 480 285 C560 272, 630 305, 635 390 Z" fill="#FFFDF9" stroke="#3B2A20" stroke-width="2"/>
+      <path d="M220 355 C310 330, 430 360, 570 345" fill="none" stroke="#B68A5E" stroke-width="2.2" stroke-dasharray="6 5"/>
+      <circle cx="305" cy="242" r="6" fill="#B68A5E"/>
+      <circle cx="485" cy="284" r="6" fill="#B68A5E"/>
+    
+  <text x="400" y="535" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="4" fill="#3B2A20">SIDE SLEEPER CONTOUR</text>
+  <text x="400" y="566" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" letter-spacing="1.5" fill="#7A5A3E">Neutral Cervical Alignment</text>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" width="800" height="640" role="img" aria-label="WEIGHTED EYE MASK">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F1E9DC"/>
+      <stop offset="100%" stop-color="#E4D5BE"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="640" fill="url(#bg)"/>
+  <circle cx="140" cy="120" r="110" fill="#B68A5E" opacity="0.08"/>
+  
+      <path d="M210 305 C210 255, 310 255, 360 285 C385 300, 415 300, 440 285 C490 255, 590 255, 590 305 C590 360, 500 385, 435 350 C410 335, 390 335, 365 350 C300 385, 210 360, 210 305 Z" fill="#D8C3A5" stroke="#3B2A20" stroke-width="2"/>
+    
+  <text x="400" y="535" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="4" fill="#3B2A20">WEIGHTED EYE MASK</text>
+  <text x="400" y="566" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" letter-spacing="1.5" fill="#7A5A3E">Total Light Block</text>
+</svg>
