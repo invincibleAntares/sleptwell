@@ -1,93 +1,101 @@
 /**
- * SleepWell Centralized Configuration
- * Update prices, coupon rules, stock count, and image paths in this single file.
+ * SleptWell Centralized Configuration
+ * Update prices, coupon rules, business/legal details, and image paths here.
  */
 
 export const BRAND = {
-  name: "SleepWell",
+  name: "SleptWell",
   tagline: "Sleep the Japanese way.",
   subTagline: "Hand-finished neck-support pillows for deeper, calmer sleep.",
   currency: "₹",
   freeShippingThreshold: 999,
   shippingFee: 79,
+  codEnabled: true,
+  codFee: 49,
   couponCode: "SLEEP10",
   couponDiscountRate: 0.1, // 10% off subtotal
-  rating: 4.8,
-  reviewCount: 550,
-  happySleepersText: "1.5k+ happy sleepers",
+  // Update totalCustomers with your real customer count. Hidden automatically if < 50.
+  totalCustomers: 1540,
+  minCustomersToShow: 50,
+  // Set to true during development to preview sample reviews; keep false in production until real reviews are collected.
+  SHOW_PLACEHOLDER_REVIEWS: false,
   stockRemaining: 23,
   stockTotal: 80,
 } as const;
 
+export const BUSINESS_INFO = {
+  // REPLACE WITH YOUR REAL REGISTERED BUSINESS DETAILS BEFORE LAUNCH
+  legalName: "REPLACE: SleptWell Sleep Goods Pvt. Ltd.",
+  gstin: "REPLACE: 27AABCS1234F1Z5",
+  registeredAddress: "REPLACE: 402, Lotus Courtyard, Indiranagar 100ft Road, Bengaluru, Karnataka 560038, India",
+  supportEmail: "care@sleptwell.in",
+  ownerEmail: "orders@sleptwell.in",
+  whatsappNumber: "919999999999",
+  whatsappDisplay: "+91 99999 99999",
+  businessHours: "Mon – Sat, 10:00 AM – 6:30 PM IST",
+  grievanceOfficerName: "REPLACE: Aarav Mehta",
+  grievanceOfficerEmail: "grievance@sleptwell.in",
+  jurisdictionCity: "REPLACE: Bengaluru, Karnataka",
+  countryOfOrigin: "India",
+  siteUrl: "https://sleptwell.in",
+} as const;
+
 export const ANNOUNCEMENTS = [
-  "Extra 10% OFF with code SLEEP10 | Free shipping over ₹999",
-  "30-Night Sleep Trial — Rest easy or return hassle-free",
-  "Hand-finished Japanese contour design | Free pan-India shipping over ₹999",
+  "Extra 10% off with code SLEEP10 · Free shipping over ₹999",
+  "30-night sleep trial — try it at home, return easily if it's not for you",
+  "One universal contour size · Dispatches within 24 hours",
 ] as const;
+
+export const PRODUCT = {
+  id: "sleptwell-oem-pillow",
+  name: "SleptWell Japanese Neck-Support Pillow",
+  variantLabel: "Standard OEM Size · Dual-Height Contour",
+  price: 1499,
+  compareAtPrice: 2299,
+  dimensions: "60 cm × 38 cm × 11/9 cm (Dual-Height OEM)",
+  weight: "1.4 kg",
+} as const;
 
 export const IMAGES = {
   heroLifestyle: "/images/hero-lifestyle.svg",
   brandStory: "/images/brand-story.svg",
+  mainProduct: "/images/pillow-side.svg",
   gallery: [
+    {
+      id: "contour",
+      src: "/images/pillow-side.svg",
+      alt: "Side view of the SleptWell pillow showing the 11 cm and 9 cm dual-height wave contour",
+      label: "Ergonomic Contour",
+    },
     {
       id: "hero",
       src: "/images/pillow-hero.svg",
-      alt: "SleepWell Japanese Neck-Support Pillow in Oat Beige",
-      label: "Hero View",
-      type: "image" as const,
-    },
-    {
-      id: "side",
-      src: "/images/pillow-side.svg",
-      alt: "Side sleeper ergonomic contour angle",
-      label: "Side Sleeper Angle",
-      type: "image" as const,
+      alt: "Front view of the SleptWell Japanese Neck-Support Pillow in warm oat cotton",
+      label: "Front View",
     },
     {
       id: "back",
       src: "/images/pillow-back.svg",
-      alt: "Back sleeper neutral cervical support angle",
+      alt: "Low-profile curve of the SleptWell pillow designed for back sleepers",
       label: "Back Sleeper Angle",
-      type: "image" as const,
     },
     {
       id: "texture",
       src: "/images/pillow-texture.svg",
-      alt: "Close-up of breathable organic cotton weave",
-      label: "Fabric & Texture",
-      type: "image" as const,
-    },
-    {
-      id: "layers",
-      src: "/images/pillow-layers.svg",
-      alt: "Removable outer cover and inner adjustable fill chambers",
-      label: "Cover & Inner Layers",
-      type: "image" as const,
+      alt: "Close-up of the 300-thread-count combed cotton outer cover weave",
+      label: "Breathable Cover",
     },
     {
       id: "bedroom",
       src: "/images/pillow-bedroom.svg",
-      alt: "SleepWell pillow in a calm Japanese minimalist bedroom",
-      label: "Lifestyle Bedroom",
-      type: "image" as const,
-    },
-    {
-      id: "video",
-      src: "/images/pillow-video.svg",
-      alt: "Product walkthrough video preview",
-      label: "Design Walkthrough",
-      type: "video" as const,
+      alt: "SleptWell pillow resting on linen sheets in a calm sunlit bedroom",
+      label: "Bedroom View",
     },
   ],
-  colorVariants: {
-    "oat-beige": "/images/pillow-hero.svg",
-    "warm-sand": "/images/pillow-sand.svg",
-    "cocoa-brown": "/images/pillow-cocoa.svg",
-  } as Record<string, string>,
   features: {
     contour: "/images/pillow-side.svg",
     breathable: "/images/pillow-texture.svg",
-    adjustable: "/images/pillow-layers.svg",
+    dualSide: "/images/pillow-back.svg",
     washable: "/images/pillow-bedroom.svg",
   },
   sleepPositions: {
@@ -95,182 +103,105 @@ export const IMAGES = {
     side: "/images/pillow-side.svg",
     stomach: "/images/pillow-hero.svg",
   },
-  customerPhotos: [
-    { id: "cp-1", src: "/images/pillow-bedroom.svg", alt: "Customer bedroom setup in Oat Beige" },
-    { id: "cp-2", src: "/images/pillow-hero.svg", alt: "Unboxed SleepWell pillow on linen sheets" },
-    { id: "cp-3", src: "/images/pillow-sand.svg", alt: "Warm Sand cover in morning light" },
-    { id: "cp-4", src: "/images/pillow-layers.svg", alt: "Adjusting the inner fill loft" },
-    { id: "cp-5", src: "/images/pillow-cocoa.svg", alt: "Cocoa Brown cover on wooden bed frame" },
-    { id: "cp-6", src: "/images/pillow-texture.svg", alt: "Close-up of cotton cover stitching" },
-    { id: "cp-7", src: "/images/pillow-side.svg", alt: "Side-sleeping posture check" },
-    { id: "cp-8", src: "/images/brand-story.svg", alt: "Minimalist evening sleep setup" },
-  ],
   instagramGrid: [
-    { id: "ig-1", src: "/images/pillow-bedroom.svg", alt: "Calm morning light on SleepWell Oat Beige" },
-    { id: "ig-2", src: "/images/brand-story.svg", alt: "Japanese-inspired bedroom ritual" },
-    { id: "ig-3", src: "/images/pillow-sand.svg", alt: "Warm Sand cotton pillow" },
-    { id: "ig-4", src: "/images/pillow-texture.svg", alt: "Breathable natural cotton texture" },
-    { id: "ig-5", src: "/images/pillow-cocoa.svg", alt: "Cocoa Brown edition" },
-    { id: "ig-6", src: "/images/pillow-layers.svg", alt: "Hand-finished inner chambers" },
+    { id: "ig-1", src: "/images/pillow-side.svg", alt: "Dual-height wave silhouette of the SleptWell pillow" },
+    { id: "ig-2", src: "/images/pillow-bedroom.svg", alt: "Morning light across a calm SleptWell bedroom setup" },
+    { id: "ig-3", src: "/images/brand-story.svg", alt: "Minimal Japanese-inspired evening rest setup" },
+    { id: "ig-4", src: "/images/pillow-texture.svg", alt: "Close-up of breathable combed cotton fabric" },
+    { id: "ig-5", src: "/images/pillow-hero.svg", alt: "SleptWell pillow front profile on neutral bedding" },
+    { id: "ig-6", src: "/images/pillow-back.svg", alt: "Low-profile neck support curve for back sleepers" },
   ],
-  upsells: {
-    silkPillowcase: "/images/upsell-silk.svg",
-    eyeMask: "/images/upsell-mask.svg",
-    protector: "/images/upsell-protector.svg",
-    travelPillow: "/images/upsell-travel.svg",
-  },
 } as const;
 
-export interface HeightOption {
-  id: "low" | "medium" | "high";
-  label: string;
-  cm: string;
-  note: string;
-}
-
-export interface FillOption {
-  id: "buckwheat" | "memory-foam" | "adjustable-mix";
-  label: string;
-  description: string;
-  price: number;
-  compareAtPrice: number;
-}
-
-export interface ColorOption {
-  id: "oat-beige" | "warm-sand" | "cocoa-brown";
-  label: string;
-  swatchHex: string;
-}
-
-export const HEIGHT_OPTIONS: HeightOption[] = [
-  { id: "low", label: "Low (8 cm)", cm: "8 cm", note: "Ideal for stomach & petite back sleepers" },
-  { id: "medium", label: "Medium (10 cm)", cm: "10 cm", note: "Most popular for back & combination sleepers" },
-  { id: "high", label: "High (12 cm)", cm: "12 cm", note: "Best for side sleepers & broader shoulders" },
-];
-
-export const FILL_OPTIONS: FillOption[] = [
-  {
-    id: "buckwheat",
-    label: "Buckwheat Hull",
-    description: "Traditional Japanese airflow & firm, moldable support",
-    price: 1499,
-    compareAtPrice: 2299,
-  },
-  {
-    id: "memory-foam",
-    label: "Memory Foam Contour",
-    description: "Quiet, slow-rebound ergonomic cradling",
-    price: 1699,
-    compareAtPrice: 2499,
-  },
-  {
-    id: "adjustable-mix",
-    label: "Adjustable Mix",
-    description: "Dual-chamber buckwheat + plush micro-cluster layer",
-    price: 1799,
-    compareAtPrice: 2599,
-  },
-];
-
-export const COLOR_OPTIONS: ColorOption[] = [
-  { id: "oat-beige", label: "Oat Beige", swatchHex: "#E8DFD1" },
-  { id: "warm-sand", label: "Warm Sand", swatchHex: "#D8C3A5" },
-  { id: "cocoa-brown", label: "Cocoa Brown", swatchHex: "#7A5A3E" },
-];
-
-export interface UpsellProduct {
-  id: string;
-  name: string;
-  rating: number;
-  price: number;
-  image: string;
-  variant: string;
-}
-
-export const UPSELL_PRODUCTS: UpsellProduct[] = [
-  {
-    id: "silk-pillowcase",
-    name: "Mulberry Silk Pillowcase",
-    rating: 4.9,
-    price: 899,
-    image: IMAGES.upsells.silkPillowcase,
-    variant: "Oat Beige / Standard",
-  },
-  {
-    id: "sleep-eye-mask",
-    name: "Weighted Cotton Eye Mask",
-    rating: 4.8,
-    price: 499,
-    image: IMAGES.upsells.eyeMask,
-    variant: "Warm Sand / One Size",
-  },
-  {
-    id: "pillow-protector",
-    name: "Organic Cotton Protector",
-    rating: 4.7,
-    price: 399,
-    image: IMAGES.upsells.protector,
-    variant: "Natural Cream / Zippered",
-  },
-  {
-    id: "travel-neck-pillow",
-    name: "Compact Travel Neck Pillow",
-    rating: 4.8,
-    price: 799,
-    image: IMAGES.upsells.travelPillow,
-    variant: "Cocoa Brown / Roll-up",
-  },
-];
+export type FaqCategory =
+  | "Product"
+  | "Sizing and Height"
+  | "Orders and Shipping"
+  | "Returns"
+  | "Payments"
+  | "Care";
 
 export interface FaqItem {
+  category: FaqCategory;
   question: string;
   answer: string;
 }
 
 export const FAQ_ITEMS: FaqItem[] = [
   {
-    question: "Which height should I choose?",
+    category: "Product",
+    question: "Why is this pillow lower than regular fluffy pillows?",
     answer:
-      "Choose Low (8 cm) if you sleep on your stomach or have a petite frame. Medium (10 cm) suits most back sleepers and combination sleepers. High (12 cm) is ideal for dedicated side sleepers or broader shoulders. Every pillow also lets you fine-tune the loft at home.",
+      "Most standard pillows sit 12 to 15 cm high, which pushes your chin toward your chest or tilts your neck upward all night. Japanese-style pillows sit closer to the mattress so your neck stays in a relaxed, neutral line.",
   },
   {
-    question: "How do I wash it?",
+    category: "Product",
+    question: "Will it feel firmer than a regular cotton or fiber pillow?",
     answer:
-      "Unzip the outer 100% combed cotton cover and machine-wash it cold on a gentle cycle with mild detergent, then line dry. Never wash the buckwheat hull core—simply air it in indirect sunlight for 1–2 hours every few months.",
+      "Yes, noticeably. Regular fiber pillows feel cloud-soft for 20 minutes and then collapse flat. SleptWell holds a steady, supportive curve through the night. Most people need 5 to 10 nights to adjust.",
   },
   {
-    question: "Is it good for side sleepers?",
+    category: "Product",
+    question: "Who is this pillow NOT for?",
     answer:
-      "Yes. Side sleepers typically do best with the High (12 cm) or Medium (10 cm) profile, which fills the space between your ear and outer shoulder to support natural neck alignment.",
+      "If you love sinking deep into an ultra-soft, high-loft down pillow, or if you sleep exclusively flat on your stomach without turning, this contour won't feel right for you.",
   },
   {
-    question: "Will it make noise (for buckwheat)?",
+    category: "Sizing and Height",
+    question: "How does the dual-height contour work?",
     answer:
-      "Triple-cleaned organic buckwheat hulls produce a very soft, subtle rustle only when you actively shift positions—many sleepers find it grounding. If you prefer complete silence, choose Memory Foam Contour or Adjustable Mix.",
+      "One edge of the pillow is 11 cm high and the opposite edge is 9 cm high. Side sleepers usually prefer the 11 cm edge to bridge the shoulder gap, while back sleepers prefer the 9 cm edge.",
   },
   {
-    question: "How long does it last?",
+    category: "Sizing and Height",
+    question: "Is there only one size?",
     answer:
-      "Unlike synthetic fiberfill pillows that flatten within months, SleepWell pillows are designed to hold their supportive loft for 3–5 years with routine cover washing and occasional airing.",
+      "Yes. It comes in one universal OEM size (60 cm × 38 cm × 11/9 cm) that fits standard Indian pillowcases and covers most adult shoulder widths.",
   },
   {
-    question: "What is the return policy?",
+    category: "Orders and Shipping",
+    question: "How long does delivery take?",
     answer:
-      "Every SleepWell pillow includes a 30-night sleep trial. If you don't love the comfort and support within 30 nights, reach out for an easy 7-day pickup return and full refund.",
+      "Orders ship within 24 hours on business days and typically reach you in 3 to 5 days across India. Shipping is free over ₹999 (otherwise ₹79).",
   },
   {
-    question: "What is the delivery time?",
+    category: "Orders and Shipping",
+    question: "How can I track my order?",
     answer:
-      "Orders dispatch within 24 hours and typically arrive in 3–5 business days across India. Shipping is free on orders over ₹999 (otherwise ₹79).",
+      "You'll get a tracking link by email as soon as your parcel leaves our warehouse, or you can check your status anytime on our Track Order page.",
   },
   {
-    question: "Do you offer Cash on Delivery (COD)?",
+    category: "Returns",
+    question: "How does the 30-night sleep trial work?",
     answer:
-      "Yes, we offer Cash on Delivery across most serviceable pincodes in India, alongside UPI, Visa, and Mastercard.",
+      "Give your neck at least a week or two to adjust. If you're still not sleeping comfortably within 30 nights of delivery, email care@sleptwell.in and we'll arrange a pickup and full refund.",
+  },
+  {
+    category: "Returns",
+    question: "Can I cancel my order?",
+    answer:
+      "Yes, as long as it hasn't been dispatched yet. Write to us with your order ID and we'll cancel it and refund you right away.",
+  },
+  {
+    category: "Payments",
+    question: "What payment methods do you accept?",
+    answer:
+      "We accept UPI, Visa, Mastercard, RuPay, netbanking, and wallets via Razorpay, plus Cash on Delivery (₹49 COD handling fee) across serviceable pincodes.",
+  },
+  {
+    category: "Payments",
+    question: "How do I use the SLEEP10 code?",
+    answer:
+      "Enter SLEEP10 in your bag drawer or at checkout for 10% off your subtotal. It works once per order and is case-insensitive.",
+  },
+  {
+    category: "Care",
+    question: "How do I wash the pillow?",
+    answer:
+      "Unzip the combed-cotton outer cover and machine-wash it cold on a gentle cycle, then line dry. Never submerge or machine-wash the inner contour core—spot-clean with a damp cloth if needed.",
   },
 ];
 
 export function formatINR(amount: number): string {
   return `₹${amount.toLocaleString("en-IN")}`;
 }
-

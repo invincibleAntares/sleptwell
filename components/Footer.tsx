@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { BRAND } from "@/lib/config";
+import { BRAND, BUSINESS_INFO } from "@/lib/config";
 import { CrescentMoonIcon } from "@/components/Icons";
 import { useStore } from "@/components/StoreProvider";
 
@@ -16,13 +16,13 @@ export function Footer() {
     e.preventDefault();
     const trimmed = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setError("Please enter a valid email address.");
+      setError("Oops, that doesn't look like a valid email. Mind checking it?");
       return;
     }
     setError("");
     setSubscribed(true);
     setEmail("");
-    showToast("Welcome to SleepWell! Use SLEEP10 for 10% off.", "success");
+    showToast("You're in! Use SLEEP10 for 10% off.", "success");
   };
 
   return (
@@ -38,18 +38,17 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-sm text-sand/90 max-w-sm leading-relaxed font-light">
-              {BRAND.subTagline} Inspired by mindful Japanese sleep rituals and natural, breathable
-              materials.
+              {BRAND.subTagline} Honest materials, lower Japanese-inspired support, and zero
+              guesswork.
             </p>
 
-            {/* Newsletter */}
             <div className="pt-2">
               <p className="text-xs uppercase tracking-[0.12em] text-caramel font-medium mb-3">
-                Join our calm sleep journal · Get 10% off
+                Get 10% off your first pillow
               </p>
               {subscribed ? (
                 <div className="p-4 rounded-2xl bg-brown/30 border border-caramel/40 text-sm text-cream">
-                  Thank you for subscribing. Use code{" "}
+                  Thanks for joining. Use code{" "}
                   <span className="font-semibold text-caramel">{BRAND.couponCode}</span> at
                   checkout for 10% off.
                 </div>
@@ -67,7 +66,7 @@ export function Footer() {
                     type="submit"
                     className="min-h-[44px] px-6 rounded-full bg-caramel text-espresso text-xs uppercase tracking-[0.12em] font-medium hover:bg-sand transition-colors cursor-pointer"
                   >
-                    Subscribe
+                    Join
                   </button>
                 </form>
               )}
@@ -75,59 +74,31 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Link Columns */}
+          {/* Link Columns: Help, Company, Legal */}
           <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
-            <div>
-              <h3 className="text-xs uppercase tracking-[0.12em] text-caramel font-medium mb-4">
-                Shop
-              </h3>
-              <ul className="space-y-2.5 text-sm text-sand/90 font-light">
-                <li>
-                  <Link href="/product" className="hover:text-cream transition-colors">
-                    Neck-Support Pillow
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/product#you-may-also-like" className="hover:text-cream transition-colors">
-                    Mulberry Silk Case
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/product#you-may-also-like" className="hover:text-cream transition-colors">
-                    Weighted Eye Mask
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/product#you-may-also-like" className="hover:text-cream transition-colors">
-                    Travel Neck Pillow
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
             <div>
               <h3 className="text-xs uppercase tracking-[0.12em] text-caramel font-medium mb-4">
                 Help
               </h3>
               <ul className="space-y-2.5 text-sm text-sand/90 font-light">
                 <li>
-                  <Link href="/product#faq" className="hover:text-cream transition-colors">
+                  <Link href="/product" className="hover:text-cream transition-colors">
+                    The Pillow
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/track-order" className="hover:text-cream transition-colors">
+                    Track Order
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/faq" className="hover:text-cream transition-colors">
                     FAQ
                   </Link>
                 </li>
                 <li>
-                  <Link href="/product#sleep-guide" className="hover:text-cream transition-colors">
-                    Height &amp; Sleep Guide
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/product#faq" className="hover:text-cream transition-colors">
-                    30-Night Trial &amp; Returns
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/product#faq" className="hover:text-cream transition-colors">
-                    Shipping &amp; Care
+                  <Link href="/contact" className="hover:text-cream transition-colors">
+                    Contact Us
                   </Link>
                 </li>
               </ul>
@@ -139,7 +110,7 @@ export function Footer() {
               </h3>
               <ul className="space-y-2.5 text-sm text-sand/90 font-light">
                 <li>
-                  <Link href="/#brand-story" className="hover:text-cream transition-colors">
+                  <Link href="/about" className="hover:text-cream transition-colors">
                     Our Story
                   </Link>
                 </li>
@@ -149,11 +120,44 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/shipping-policy" className="hover:text-cream transition-colors">
+                    Shipping Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/refund-policy" className="hover:text-cream transition-colors">
+                    Returns &amp; Refunds
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-xs uppercase tracking-[0.12em] text-caramel font-medium mb-4">
+                Legal
+              </h3>
+              <ul className="space-y-2.5 text-sm text-sand/90 font-light">
+                <li>
+                  <Link href="/privacy-policy" className="hover:text-cream transition-colors">
+                    Privacy Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/terms-and-conditions" className="hover:text-cream transition-colors">
+                    Terms &amp; Conditions
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/refund-policy" className="hover:text-cream transition-colors">
+                    30-Night Trial Terms
+                  </Link>
+                </li>
+                <li>
                   <a
-                    href="mailto:care@sleepwell.in"
+                    href={`mailto:${BUSINESS_INFO.supportEmail}`}
                     className="hover:text-cream transition-colors"
                   >
-                    care@sleepwell.in
+                    {BUSINESS_INFO.supportEmail}
                   </a>
                 </li>
               </ul>
@@ -161,13 +165,41 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="mt-14 pt-8 border-t border-brown/40 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <p className="text-xs text-sand/80">© 2026 SleepWell. All rights reserved.</p>
+        {/* Legal and Business Information (Indian E-Commerce Compliance) */}
+        <div className="mt-12 pt-6 border-t border-brown/35 text-xs text-sand/75 leading-relaxed grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <p className="uppercase tracking-[0.1em] text-caramel font-medium mb-1">
+              Legal &amp; Business Information
+            </p>
+            <p>
+              {BUSINESS_INFO.legalName} · GSTIN: {BUSINESS_INFO.gstin} · Country of Origin:{" "}
+              {BUSINESS_INFO.countryOfOrigin}
+            </p>
+            <p>{BUSINESS_INFO.registeredAddress}</p>
+          </div>
+          <div className="md:text-right">
+            <p className="uppercase tracking-[0.1em] text-caramel font-medium mb-1">
+              Grievance Officer
+            </p>
+            <p>
+              {BUSINESS_INFO.grievanceOfficerName} ·{" "}
+              <a
+                href={`mailto:${BUSINESS_INFO.grievanceOfficerEmail}`}
+                className="underline hover:text-cream"
+              >
+                {BUSINESS_INFO.grievanceOfficerEmail}
+              </a>
+            </p>
+            <p>{BUSINESS_INFO.businessHours}</p>
+          </div>
+        </div>
 
-          {/* Payment Badges */}
+        {/* Bottom Bar */}
+        <div className="mt-8 pt-6 border-t border-brown/40 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <p className="text-xs text-sand/80">© 2026 {BRAND.name}. All rights reserved.</p>
+
           <div className="flex flex-wrap items-center gap-2" aria-label="Accepted payment methods">
-            {["UPI", "VISA", "Mastercard", "COD"].map((method) => (
+            {["UPI", "VISA", "Mastercard", "RuPay", "COD"].map((method) => (
               <span
                 key={method}
                 className="px-2.5 py-1 rounded-md border border-sand/30 bg-brown/20 text-[11px] tracking-wider text-sand"
@@ -177,14 +209,13 @@ export function Footer() {
             ))}
           </div>
 
-          {/* Social Icons */}
           <div className="flex items-center gap-3">
             <a
               href="#instagram"
-              aria-label="SleepWell on Instagram"
+              aria-label="SleptWell on Instagram"
               onClick={(e) => {
                 e.preventDefault();
-                showToast("@sleepwell.in on Instagram");
+                showToast("@sleptwell.in on Instagram");
               }}
               className="w-9 h-9 rounded-full border border-sand/30 flex items-center justify-center text-sand hover:text-cream hover:border-caramel transition-colors"
             >
@@ -196,10 +227,10 @@ export function Footer() {
             </a>
             <a
               href="#youtube"
-              aria-label="SleepWell on YouTube"
+              aria-label="SleptWell on YouTube"
               onClick={(e) => {
                 e.preventDefault();
-                showToast("SleepWell Rituals on YouTube");
+                showToast("SleptWell on YouTube");
               }}
               className="w-9 h-9 rounded-full border border-sand/30 flex items-center justify-center text-sand hover:text-cream hover:border-caramel transition-colors"
             >
@@ -214,4 +245,3 @@ export function Footer() {
     </footer>
   );
 }
-

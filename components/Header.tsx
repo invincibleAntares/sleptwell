@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BRAND } from "@/lib/config";
 import { useStore } from "@/components/StoreProvider";
 import {
   BagIcon,
@@ -16,9 +17,9 @@ import {
 const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Shop", href: "/product" },
-  { label: "Why SleepWell", href: "/product#features" },
+  { label: "Our Story", href: "/about" },
   { label: "Reviews", href: "/product#reviews" },
-  { label: "FAQ", href: "/product#faq" },
+  { label: "FAQ", href: "/faq" },
 ];
 
 export function Header() {
@@ -51,7 +52,6 @@ export function Header() {
         } ${scrolled ? "py-2.5 shadow-[0_6px_24px_rgba(59,42,32,0.06)]" : "py-4"}`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-          {/* Mobile menu trigger */}
           <div className="flex items-center lg:hidden">
             <button
               type="button"
@@ -63,24 +63,22 @@ export function Header() {
             </button>
           </div>
 
-          {/* Left: Brand Logo */}
           <Link
             href="/"
             className="flex items-center gap-2 text-espresso hover:text-brown transition-colors"
           >
             <CrescentMoonIcon className="w-5 h-5 text-caramel" />
             <span className="font-serif text-2xl sm:text-[26px] font-semibold tracking-tight">
-              SleepWell
+              {BRAND.name}
             </span>
           </Link>
 
-          {/* Center: Navigation Links */}
           <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-8">
             {NAV_LINKS.map((item) => {
               const isActive =
                 item.href === "/"
                   ? pathname === "/"
-                  : item.href === "/product" && pathname === "/product";
+                  : pathname === item.href;
               return (
                 <Link
                   key={item.label}
@@ -97,12 +95,11 @@ export function Header() {
             })}
           </nav>
 
-          {/* Right: Icons */}
           <div className="flex items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={openSearch}
-              aria-label="Search SleepWell"
+              aria-label={`Search ${BRAND.name}`}
               className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-espresso hover:bg-beige transition-colors cursor-pointer"
             >
               <SearchIcon className="w-5 h-5" />
@@ -132,7 +129,6 @@ export function Header() {
         </div>
       </header>
 
-      {/* Mobile Full-Height Slide-in Menu */}
       {mobileOpen && (
         <div
           className="fixed inset-0 z-50 lg:hidden flex"
@@ -153,7 +149,7 @@ export function Header() {
                   className="flex items-center gap-2 text-espresso"
                 >
                   <CrescentMoonIcon className="w-5 h-5 text-caramel" />
-                  <span className="font-serif text-2xl font-semibold">SleepWell</span>
+                  <span className="font-serif text-2xl font-semibold">{BRAND.name}</span>
                 </Link>
                 <button
                   type="button"
@@ -164,13 +160,17 @@ export function Header() {
                   <CloseIcon className="w-5 h-5" />
                 </button>
               </div>
-              <nav className="mt-6 flex flex-col gap-2">
-                {NAV_LINKS.map((item) => (
+              <nav className="mt-6 flex flex-col gap-1.5">
+                {[
+                  ...NAV_LINKS,
+                  { label: "Track Order", href: "/track-order" },
+                  { label: "Contact", href: "/contact" },
+                ].map((item) => (
                   <Link
                     key={item.label}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className="min-h-[48px] flex items-center px-3 rounded-xl text-base text-espresso hover:bg-beige transition-colors"
+                    className="min-h-[46px] flex items-center px-3 rounded-xl text-base text-espresso hover:bg-beige transition-colors"
                   >
                     {item.label}
                   </Link>
@@ -188,7 +188,7 @@ export function Header() {
                 className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-full border border-espresso text-espresso text-sm font-medium hover:bg-beige transition-colors cursor-pointer"
               >
                 <UserIcon className="w-4 h-4" />
-                Account & Orders
+                Account &amp; Orders
               </button>
               <Link
                 href="/product"
@@ -204,4 +204,3 @@ export function Header() {
     </>
   );
 }
-

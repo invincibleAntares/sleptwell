@@ -1,10 +1,11 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/config";
 
 export interface CartItem {
-  key: string; // unique productId + variant
+  key: string;
   id: string;
   name: string;
   variant: string;
@@ -28,16 +29,13 @@ interface StoreContextValue {
   shippingFee: number;
   total: number;
   isCartOpen: boolean;
-  isCheckoutOpen: boolean;
   isSearchOpen: boolean;
   isAccountOpen: boolean;
   announcementDismissed: boolean;
   toasts: ToastMessage[];
   openCart: () => void;
   closeCart: () => void;
-  openCheckout: (overrideItems?: CartItem[]) => void;
-  closeCheckout: () => void;
-  checkoutItems: CartItem[] | null;
+  goToCheckout: (buyNowItems?: CartItem[]) => void;
   openSearch: () => void;
   closeSearch: () => void;
   openAccount: () => void;
@@ -55,9 +53,10 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-const STORAGE_CART_KEY = "sleepwell_cart_v1";
-const STORAGE_COUPON_KEY = "sleepwell_coupon_v1";
-const STORAGE_ANNOUNCEMENT_KEY = "sleepwell_announcement_dismissed_v1";
+const STORAGE_CART_KEY = "sleptwell_cart_v1";
+const STORAGE_COUPON_KEY = "sleptwell_coupon_v1";
+const STORAGE_ANNOUNCEMENT_KEY = "sleptwell_announcement_dismissed_v1";
+export const STORAGE_BUYNOW_KEY = "sleptwell_buynow_v1";
 
 function safeGetStorage(key: string): string | null {
   try {
@@ -73,7 +72,7 @@ function safeSetStorage(key: string, value: string): void {
     if (typeof window === "undefined") return;
     window.localStorage.setItem(key, value);
   } catch {
-    // Ignore storage quota or private browsing errors
+    // Ignore storage errors
   }
 }
 
@@ -87,28 +86,24 @@ function safeRemoveStorage(key: string): void {
 }
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [couponCode, setCouponCode] = useState<string | null>(null);
   const [announcementDismissed, setAnnouncementDismissed] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [checkoutItems, setCheckoutItems] = useState<CartItem[] | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  // Hydrate from localStorage safely
   useEffect(() => {
     const timer = setTimeout(() => {
       const rawCart = safeGetStorage(STORAGE_CART_KEY);
       if (rawCart) {
         try {
           const parsed = JSON.parse(rawCart);
-          if (Array.isArray(parsed)) {
-            setCart(parsed);
-          }
+          if (Array.isArray(parsed)) setCart(parsed);
         } catch {
           // Ignore corrupt JSON
         }
@@ -117,8 +112,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (savedCoupon && savedCoupon.toUpperCase() === BRAND.couponCode) {
         setCouponCode(BRAND.couponCode);
       }
-      const dismissed = safeGetStorage(STORAGE_ANNOUNCEMENT_KEY);
-      if (dismissed === "true") {
+      if (safeGetStorage(STORAGE_ANNOUNCEMENT_KEY) === "true") {
         setAnnouncementDismissed(true);
       }
       setHydrated(true);
@@ -136,7 +130,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setToasts((prev) => [...prev, { id, text, tone }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3000);
+    }, 3200);
   }, []);
 
   const copyCouponCode = useCallback(() => {
@@ -145,9 +139,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         navigator.clipboard.writeText(BRAND.couponCode).catch(() => {});
       }
     } catch {
-      // Ignore clipboard fallback
+      // Ignore
     }
-    showToast(`Copied ${BRAND.couponCode}!`, "success");
+    showToast(`Copied ${BRAND.couponCode} — paste it at checkout.`, "success");
   }, [showToast]);
 
   const addToCart = useCallback(
@@ -161,10 +155,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }
         return [...prev, { ...item, quantity }];
       });
-      if (openDrawer) {
-        setIsCartOpen(true);
-      }
-      showToast(`Added ${item.name} to bag`, "success");
+      if (openDrawer) setIsCartOpen(true);
+      showToast("Added to your bag.", "success");
     },
     [showToast]
   );
@@ -185,16 +177,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setCart([]);
     setCouponCode(null);
     safeRemoveStorage(STORAGE_COUPON_KEY);
+    safeRemoveStorage(STORAGE_BUYNOW_KEY);
   }, []);
 
   const applyCoupon = useCallback(
     (rawCode: string): { ok: boolean; message: string } => {
       const normalized = rawCode.trim().toUpperCase();
       if (!normalized) {
-        return { ok: false, message: "Please enter a coupon code." };
+        return { ok: false, message: "Type SLEEP10 above to apply your 10% off." };
       }
       if (couponCode === normalized) {
-        return { ok: false, message: `${BRAND.couponCode} is already applied.` };
+        return { ok: false, message: `${BRAND.couponCode} is already on your bag.` };
       }
       if (normalized === BRAND.couponCode) {
         setCouponCode(BRAND.couponCode);
@@ -202,7 +195,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         showToast("SLEEP10 applied: 10% off", "success");
         return { ok: true, message: "SLEEP10 applied: 10% off" };
       }
-      return { ok: false, message: "Invalid code. Try SLEEP10 for 10% off." };
+      return { ok: false, message: "Oops, that code doesn't look right. Mind checking it?" };
     },
     [couponCode, showToast]
   );
@@ -210,7 +203,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const removeCoupon = useCallback(() => {
     setCouponCode(null);
     safeRemoveStorage(STORAGE_COUPON_KEY);
-    showToast("Coupon removed");
+    showToast("Code removed.");
   }, [showToast]);
 
   const dismissAnnouncement = useCallback(() => {
@@ -218,11 +211,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     safeSetStorage(STORAGE_ANNOUNCEMENT_KEY, "true");
   }, []);
 
-  const totalItems = useMemo(
-    () => cart.reduce((sum, item) => sum + item.quantity, 0),
-    [cart]
-  );
-
+  const totalItems = useMemo(() => cart.reduce((sum, item) => sum + item.quantity, 0), [cart]);
   const subtotal = useMemo(
     () => cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
     [cart]
@@ -240,16 +229,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     subtotal === 0 ? 0 : subtotal >= BRAND.freeShippingThreshold ? 0 : BRAND.shippingFee;
   const total = afterDiscount + shippingFee;
 
-  const openCheckout = useCallback((overrideItems?: CartItem[]) => {
-    setCheckoutItems(overrideItems ?? null);
-    setIsCartOpen(false);
-    setIsCheckoutOpen(true);
-  }, []);
-
-  const closeCheckout = useCallback(() => {
-    setIsCheckoutOpen(false);
-    setCheckoutItems(null);
-  }, []);
+  const goToCheckout = useCallback(
+    (buyNowItems?: CartItem[]) => {
+      setIsCartOpen(false);
+      if (buyNowItems && buyNowItems.length > 0) {
+        safeSetStorage(STORAGE_BUYNOW_KEY, JSON.stringify(buyNowItems));
+        router.push("/checkout?mode=buynow");
+      } else {
+        safeRemoveStorage(STORAGE_BUYNOW_KEY);
+        router.push("/checkout");
+      }
+    },
+    [router]
+  );
 
   return (
     <StoreContext.Provider
@@ -262,16 +254,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         shippingFee,
         total,
         isCartOpen,
-        isCheckoutOpen,
         isSearchOpen,
         isAccountOpen,
         announcementDismissed,
         toasts,
         openCart: () => setIsCartOpen(true),
         closeCart: () => setIsCartOpen(false),
-        openCheckout,
-        closeCheckout,
-        checkoutItems,
+        goToCheckout,
         openSearch: () => setIsSearchOpen(true),
         closeSearch: () => setIsSearchOpen(false),
         openAccount: () => setIsAccountOpen(true),
@@ -299,4 +288,3 @@ export function useStore() {
   }
   return ctx;
 }
-

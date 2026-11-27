@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { BRAND, BUSINESS_INFO } from "@/lib/config";
 import { StoreProvider } from "@/components/StoreProvider";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { Header } from "@/components/Header";
@@ -7,24 +8,26 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { Footer } from "@/components/Footer";
 import { GlobalModals } from "@/components/GlobalModals";
 import { FloatingWidgets } from "@/components/FloatingWidgets";
+import { CookieBanner } from "@/components/CookieBanner";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(BUSINESS_INFO.siteUrl),
   title: {
-    default: "SleepWell — Sleep the Japanese Way",
-    template: "%s | SleepWell",
+    default: `${BRAND.name} — ${BRAND.tagline}`,
+    template: `%s | ${BRAND.name}`,
   },
   description:
-    "Hand-finished Japanese-style neck-support pillows crafted for deeper, calmer sleep. Supports natural neck alignment with breathable materials and a 30-night trial.",
+    "Hand-finished Japanese-style neck-support pillows for deeper, calmer sleep. Supports natural neck alignment with a 30-night sleep trial.",
   icons: {
     icon: "/favicon.svg",
   },
   openGraph: {
-    title: "SleepWell — Japanese-Style Neck-Support Pillows",
+    title: `${BRAND.name} — ${BRAND.tagline}`,
     description:
       "Hand-finished neck-support pillows for deeper, calmer sleep. Free shipping over ₹999.",
     type: "website",
     locale: "en_IN",
-    siteName: "SleepWell",
+    siteName: BRAND.name,
   },
 };
 
@@ -48,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <CartDrawer />
           <GlobalModals />
           <FloatingWidgets />
+          <CookieBanner />
         </StoreProvider>
       </body>
     </html>

@@ -20,7 +20,7 @@ export function CartDrawer() {
     removeFromCart,
     applyCoupon,
     removeCoupon,
-    openCheckout,
+    goToCheckout,
   } = useStore();
 
   const [codeInput, setCodeInput] = useState("");
@@ -46,9 +46,7 @@ export function CartDrawer() {
     e.preventDefault();
     const res = applyCoupon(codeInput);
     setCouponFeedback(res);
-    if (res.ok) {
-      setCodeInput("");
-    }
+    if (res.ok) setCodeInput("");
   };
 
   return (
@@ -63,12 +61,11 @@ export function CartDrawer() {
         onClick={closeCart}
       />
       <aside className="relative z-10 w-full max-w-md h-full bg-cream border-l border-sand flex flex-col shadow-2xl">
-        {/* Header */}
         <div className="px-6 py-4 border-b border-sand flex items-center justify-between bg-white-warm">
           <div>
-            <h2 className="font-serif text-2xl font-medium text-espresso">Your Sleep Bag</h2>
+            <h2 className="font-serif text-2xl font-medium text-espresso">Your Bag</h2>
             <p className="text-xs text-brown tracking-wide">
-              30-night trial &amp; easy 7-day returns
+              30-night sleep trial · Easy 7-day returns
             </p>
           </div>
           <button
@@ -81,14 +78,13 @@ export function CartDrawer() {
           </button>
         </div>
 
-        {/* Free shipping progress */}
         <div className="px-6 py-3 bg-beige border-b border-sand">
           <p className="text-xs text-espresso font-medium mb-1.5">
             {subtotal === 0
               ? `Free shipping on orders over ${formatINR(BRAND.freeShippingThreshold)}`
               : remainingForFreeShipping > 0
-              ? `You're ${formatINR(remainingForFreeShipping)} away from free shipping`
-              : "You've unlocked complimentary pan-India shipping"}
+              ? `Add ${formatINR(remainingForFreeShipping)} more for free shipping`
+              : "Nice — your order ships free across India"}
           </p>
           <div className="w-full h-1.5 rounded-full bg-sand overflow-hidden">
             <div
@@ -98,20 +94,19 @@ export function CartDrawer() {
           </div>
         </div>
 
-        {/* Cart Items */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
           {cart.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-12">
-              <p className="font-serif text-2xl text-espresso mb-2">Your bag is empty</p>
+              <p className="font-serif text-2xl text-espresso mb-2">Your bag&apos;s empty for now.</p>
               <p className="text-sm text-brown mb-6 max-w-xs">
-                Discover the Japanese-style neck-support pillow crafted for deeper, calmer rest.
+                Take a look at our Japanese-style neck-support pillow when you&apos;re ready.
               </p>
               <Link
                 href="/product"
                 onClick={closeCart}
                 className="px-6 py-3 rounded-full bg-espresso text-cream text-sm font-medium hover:bg-brown transition-colors"
               >
-                Explore the Pillow
+                See the Pillow
               </Link>
             </div>
           ) : (
@@ -173,10 +168,8 @@ export function CartDrawer() {
           )}
         </div>
 
-        {/* Footer / Coupon / Totals */}
         {cart.length > 0 && (
           <div className="border-t border-sand bg-white-warm px-6 py-5 space-y-4">
-            {/* Coupon */}
             <div>
               {couponCode ? (
                 <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-moss/10 border border-moss/30 text-moss text-xs">
@@ -201,7 +194,7 @@ export function CartDrawer() {
                     type="text"
                     value={codeInput}
                     onChange={(e) => setCodeInput(e.target.value)}
-                    placeholder="Coupon code (try SLEEP10)"
+                    placeholder="Got a code? Try SLEEP10"
                     aria-label="Coupon code"
                     className="flex-1 min-h-[42px] px-3.5 rounded-full border border-sand bg-cream text-sm text-espresso placeholder:text-brown/60 focus:border-caramel focus:outline-none"
                   />
@@ -214,17 +207,12 @@ export function CartDrawer() {
                 </form>
               )}
               {couponFeedback && !couponCode && (
-                <p
-                  className={`mt-1.5 text-xs ${
-                    couponFeedback.ok ? "text-moss" : "text-clay"
-                  }`}
-                >
+                <p className={`mt-1.5 text-xs ${couponFeedback.ok ? "text-moss" : "text-clay"}`}>
                   {couponFeedback.message}
                 </p>
               )}
             </div>
 
-            {/* Summary */}
             <div className="space-y-1.5 text-sm">
               <div className="flex justify-between text-brown">
                 <span>Subtotal</span>
@@ -248,10 +236,10 @@ export function CartDrawer() {
 
             <button
               type="button"
-              onClick={() => openCheckout()}
+              onClick={() => goToCheckout()}
               className="w-full min-h-[48px] rounded-full bg-espresso text-cream text-sm font-medium tracking-wide hover:bg-brown transition-all duration-250 hover:-translate-y-0.5 cursor-pointer"
             >
-              Checkout · {formatINR(total)}
+              Continue to Checkout · {formatINR(total)}
             </button>
           </div>
         )}
@@ -259,4 +247,3 @@ export function CartDrawer() {
     </div>
   );
 }
-

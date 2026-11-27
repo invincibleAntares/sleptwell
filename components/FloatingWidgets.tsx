@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { BUSINESS_INFO } from "@/lib/config";
 import { useStore } from "@/components/StoreProvider";
 
 export function FloatingWidgets() {
@@ -16,7 +17,6 @@ export function FloatingWidgets() {
 
   return (
     <>
-      {/* Toast Notifications */}
       <div
         aria-live="polite"
         className="fixed bottom-24 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"
@@ -35,7 +35,6 @@ export function FloatingWidgets() {
         ))}
       </div>
 
-      {/* Floating Right Action Stack */}
       <div className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end gap-3">
         {showTop && (
           <button
@@ -51,19 +50,18 @@ export function FloatingWidgets() {
         )}
 
         <a
-          href="https://wa.me/919999999999?text=Hi%20SleepWell%2C%20I%20have%20a%20question%20about%20the%20pillow."
+          href={`https://wa.me/${BUSINESS_INFO.whatsappNumber}?text=Hi%20SleptWell%2C%20I%20have%20a%20question%20about%20the%20pillow.`}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Chat with SleepWell on WhatsApp"
+          aria-label="Chat with SleptWell on WhatsApp"
           className="h-11 px-4 rounded-full bg-espresso text-cream border border-caramel/30 shadow-[0_10px_30px_rgba(59,42,32,0.18)] flex items-center gap-2 text-xs font-medium hover:bg-brown transition-all duration-250"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="w-4 h-4 text-caramel">
             <path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 20.5l1.5-5.3A8.5 8.5 0 1 1 21 11.5Z" strokeLinejoin="round" />
           </svg>
-          <span className="hidden sm:inline">Sleep Concierge</span>
+          <span className="hidden sm:inline">Chat with us</span>
         </a>
       </div>
     </>
   );
 }
-

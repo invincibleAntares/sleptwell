@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { BRAND, FAQ_ITEMS, FILL_OPTIONS, IMAGES } from "@/lib/config";
+import { BRAND, FAQ_ITEMS, IMAGES, PRODUCT } from "@/lib/config";
+import { PLACEHOLDER_REVIEWS, computeReviewStats } from "@/lib/reviews";
+import { listReviews } from "@/lib/server/db";
 import { ScrollRevealObserver } from "@/components/ScrollReveal";
 import { ProductHero } from "@/components/product/ProductHero";
 import { ProductStorySections } from "@/components/product/ProductStorySections";
@@ -7,41 +9,57 @@ import { ReviewsSection } from "@/components/product/ReviewsSection";
 import { FaqAndUpsells } from "@/components/product/FaqAndUpsells";
 
 export const metadata: Metadata = {
-  title: "SleepWell Japanese Neck-Support Pillow",
+  title: PRODUCT.name,
   description:
-    "Hand-finished Japanese-style neck-support pillow. Supports natural neck alignment with breathable natural fills, 3 heights, and a 30-night trial.",
+    "Hand-finished Japanese-style neck-support pillow in one universal OEM dual-contour size. Supports natural neck alignment with a 30-night trial.",
+  alternates: {
+    canonical: "/product",
+  },
   openGraph: {
-    title: "SleepWell Japanese Neck-Support Pillow",
+    title: PRODUCT.name,
     description:
-      "Supports natural neck alignment. 4.8★ from 550+ sleepers. Extra 10% off with SLEEP10.",
-    images: [{ url: IMAGES.gallery[0].src }],
+      "Supports natural neck alignment. 30-night sleep trial. Extra 10% off with SLEEP10.",
+    images: [{ url: IMAGES.mainProduct }],
   },
 };
 
-export default function ProductPage() {
+export default async function ProductPage() {
+  const realApproved = await listReviews("approved");
+  const activeReviews =
+    realApproved.length > 0
+      ? realApproved
+      : BRAND.SHOW_PLACEHOLDER_REVIEWS
+      ? PLACEHOLDER_REVIEWS
+      : [];
+  const stats = computeReviewStats(activeReviews);
+  const includeAggregate = realApproved.length >= 5 || BRAND.SHOW_PLACEHOLDER_REVIEWS;
+
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: "SleepWell Japanese Neck-Support Pillow",
-    image: IMAGES.gallery.slice(0, 6).map((g) => g.src),
+    name: PRODUCT.name,
+    image: IMAGES.gallery.map((g) => g.src),
     description:
-      "Hand-finished Japanese-style neck-support pillow designed to support natural neck alignment with breathable natural fills and a washable combed cotton cover.",
+      "Hand-finished Japanese-style neck-support pillow in a universal OEM dual-contour size with a breathable washable outer cover.",
     brand: {
       "@type": "Brand",
       name: BRAND.name,
     },
     offers: {
-      "@type": "AggregateOffer",
+      "@type": "Offer",
       priceCurrency: "INR",
-      lowPrice: FILL_OPTIONS[0].price,
-      highPrice: FILL_OPTIONS[2].price,
+      price: PRODUCT.price,
       availability: "https://schema.org/InStock",
     },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: BRAND.rating,
-      reviewCount: BRAND.reviewCount,
-    },
+    ...(includeAggregate && stats.total > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: stats.average,
+            reviewCount: stats.total,
+          },
+        }
+      : {}),
   };
 
   const faqJsonLd = {
@@ -76,4 +94,3 @@ export default function ProductPage() {
     </>
   );
 }
-
