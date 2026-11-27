@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BRAND, IMAGES, PRODUCT, formatINR } from "@/lib/config";
 import { useStore } from "@/components/StoreProvider";
-import { ArrowLeftIcon, ArrowRightIcon, CloseIcon } from "@/components/Icons";
+import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, StarsRow } from "@/components/Icons";
 
 export function ProductHero() {
   const { addToCart, goToCheckout, copyCouponCode } = useStore();
@@ -165,9 +165,12 @@ export function ProductHero() {
               <div className="flex flex-wrap items-center gap-3 text-sm pt-0.5">
                 <a
                   href="#reviews"
-                  className="text-espresso hover:text-caramel transition-colors underline underline-offset-4 decoration-sand"
+                  className="inline-flex items-center gap-2 text-espresso hover:text-caramel transition-colors"
                 >
-                  Read sleeper reviews
+                  <StarsRow rating={BRAND.rating} className="w-3.5 h-3.5" />
+                  <span className="font-medium">
+                    {BRAND.rating} ({BRAND.reviewCount} reviews)
+                  </span>
                 </a>
                 {showCustomersCount && (
                   <>

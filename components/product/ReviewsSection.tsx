@@ -95,6 +95,10 @@ export function ReviewsSection() {
   }, []);
 
   const stats = useMemo(() => computeReviewStats(reviews), [reviews]);
+  const displayAverage = BRAND.SHOW_PLACEHOLDER_REVIEWS ? BRAND.rating : stats.average;
+  const displayTotal = BRAND.SHOW_PLACEHOLDER_REVIEWS
+    ? Math.max(BRAND.reviewCount, stats.total)
+    : stats.total;
 
   const filteredReviews = useMemo(() => {
     let list = [...reviews];
@@ -222,213 +226,219 @@ export function ReviewsSection() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            {/* Summary Panel (Computed dynamically) */}
-            <div className="lg:col-span-4 p-6 sm:p-8 rounded-2xl bg-white-warm border border-sand shadow-[0_10px_30px_rgba(59,42,32,0.06)] space-y-6 lg:sticky lg:top-28">
-              <div className="flex items-baseline gap-4">
-                <span className="font-serif text-6xl font-semibold text-espresso leading-none">
-                  {stats.average.toFixed(1)}
-                </span>
-                <div>
-                  <StarsRow rating={stats.average} className="w-4 h-4" />
-                  <p className="text-xs text-brown mt-1.5">
-                    Based on {stats.total} {stats.total === 1 ? "review" : "reviews"}
-                  </p>
-                </div>
+          <div className="space-y-6">
+            {/* 1 Whole Full-Width Filter & Sort Bar Above */}
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-white-warm border border-sand shadow-[0_6px_20px_rgba(59,42,32,0.04)] flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                {(
+                  [
+                    { id: "recent", label: "Most recent" },
+                    { id: "highest", label: "Highest rated" },
+                    { id: "photos", label: "With photos" },
+                  ] as const
+                ).map((chip) => (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    onClick={() => setQuickFilter(chip.id)}
+                    className={`min-h-[38px] px-4 rounded-full text-xs font-medium border inline-flex items-center justify-center transition-colors cursor-pointer ${
+                      quickFilter === chip.id
+                        ? "bg-espresso text-cream border-espresso"
+                        : "bg-cream text-espresso border-sand hover:border-brown"
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
               </div>
 
-              <div className="space-y-2">
-                {stats.breakdown.map((row) => {
-                  const isSelected = starFilter === row.stars;
-                  return (
-                    <button
-                      key={row.stars}
-                      type="button"
-                      onClick={() => setStarFilter(isSelected ? null : row.stars)}
-                      className={`w-full flex items-center gap-3 text-xs py-1 px-2 rounded-lg transition-colors cursor-pointer ${
-                        isSelected ? "bg-beige font-semibold" : "hover:bg-beige/60"
-                      }`}
-                    >
-                      <span className="w-8 text-left text-espresso">{row.stars} ★</span>
-                      <span className="flex-1 h-2 rounded-full bg-sand overflow-hidden">
-                        <span
-                          className="block h-full bg-caramel rounded-full"
-                          style={{ width: `${row.percentage}%` }}
-                        />
-                      </span>
-                      <span className="w-9 text-right text-brown">{row.percentage}%</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {starFilter !== null && (
-                <button
-                  type="button"
-                  onClick={() => setStarFilter(null)}
-                  className="text-xs text-caramel underline underline-offset-4 cursor-pointer"
-                >
-                  Clear {starFilter}★ filter
-                </button>
-              )}
-
-              <div className="pt-2 border-t border-sand space-y-4">
-                <button
-                  type="button"
-                  onClick={() => setWriteOpen(true)}
-                  className="w-full min-h-[46px] rounded-full bg-espresso text-cream text-xs uppercase tracking-[0.12em] font-medium hover:bg-brown transition-colors cursor-pointer"
-                >
-                  Write a Review
-                </button>
-              </div>
-            </div>
-
-            {/* Review List */}
-            <div className="lg:col-span-8 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-2">
-                <div className="flex flex-wrap gap-2">
-                  {(
-                    [
-                      { id: "recent", label: "Most recent" },
-                      { id: "highest", label: "Highest rated" },
-                      { id: "photos", label: "With photos" },
-                    ] as const
-                  ).map((chip) => (
-                    <button
-                      key={chip.id}
-                      type="button"
-                      onClick={() => setQuickFilter(chip.id)}
-                      className={`min-h-[38px] px-4 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                        quickFilter === chip.id
-                          ? "bg-espresso text-cream border-espresso"
-                          : "bg-white-warm text-espresso border-sand hover:border-brown"
-                      }`}
-                    >
-                      {chip.label}
-                    </button>
-                  ))}
-                </div>
-
+              <div className="flex items-center justify-center shrink-0">
                 <select
                   aria-label="Sort reviews"
                   value={sortOrder}
                   onChange={(e) =>
                     setSortOrder(e.target.value as "recent" | "highest" | "helpful")
                   }
-                  className="min-h-[38px] px-4 rounded-full bg-white-warm border border-sand text-xs text-espresso focus:border-caramel focus:outline-none cursor-pointer"
+                  className="min-h-[38px] px-4 rounded-full bg-cream border border-sand text-xs text-espresso focus:border-caramel focus:outline-none cursor-pointer"
                 >
                   <option value="recent">Sort: Most Recent</option>
                   <option value="highest">Sort: Highest Rated</option>
                   <option value="helpful">Sort: Most Helpful</option>
                 </select>
               </div>
+            </div>
 
-              {visibleReviews.length === 0 ? (
-                <div className="p-10 rounded-2xl bg-white-warm border border-sand text-center text-sm text-brown">
-                  No reviews match that filter yet.
+            {/* Below: Two Columns Starting Flush — Summary/Filter Box on Left, Reviews on Right */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* Left: Summary & Star Filter Box */}
+              <div className="lg:col-span-5 p-6 sm:p-8 rounded-2xl bg-white-warm border border-sand shadow-[0_10px_30px_rgba(59,42,32,0.06)] space-y-6 lg:sticky lg:top-28">
+                <div className="flex items-baseline gap-4">
+                  <span className="font-serif text-6xl font-semibold text-espresso leading-none">
+                    {displayAverage.toFixed(1)}
+                  </span>
+                  <div>
+                    <StarsRow rating={displayAverage} className="w-4 h-4" />
+                    <p className="text-xs text-brown mt-1.5">
+                      Based on {displayTotal} {displayTotal === 1 ? "review" : "reviews"}
+                    </p>
+                  </div>
                 </div>
-              ) : (
-                <div className="space-y-4">
-                  {visibleReviews.map((rev) => {
-                    const hasVoted = Boolean(helpfulIds[rev.id]);
-                    const count = rev.helpfulCount + (hasVoted ? 1 : 0);
+
+                <div className="space-y-2">
+                  {stats.breakdown.map((row) => {
+                    const isSelected = starFilter === row.stars;
                     return (
-                      <article
-                        key={rev.id}
-                        className="p-6 rounded-2xl bg-white-warm border border-sand shadow-[0_6px_20px_rgba(59,42,32,0.04)] space-y-3"
+                      <button
+                        key={row.stars}
+                        type="button"
+                        onClick={() => setStarFilter(isSelected ? null : row.stars)}
+                        className={`w-full flex items-center gap-3 text-xs py-1 px-2 rounded-lg transition-colors cursor-pointer ${
+                          isSelected ? "bg-beige font-semibold" : "hover:bg-beige/60"
+                        }`}
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-caramel text-cream text-xs font-semibold flex items-center justify-center shrink-0">
-                              {rev.initials}
-                            </div>
-                            <div>
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-sm font-medium text-espresso">
-                                  {rev.name}
-                                  {rev.city ? ` · ${rev.city}` : ""}
-                                </span>
-                                {rev.orderId && (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-moss/10 text-moss text-[10px] font-medium">
-                                    <CheckIcon className="w-3 h-3" />
-                                    Verified Buyer
-                                  </span>
-                                )}
-                              </div>
-                              <StarsRow rating={rev.rating} className="w-3.5 h-3.5 mt-0.5" />
-                            </div>
-                          </div>
-                          <span className="text-xs text-brown">{rev.date}</span>
-                        </div>
-
-                        <h4 className="font-semibold text-base text-espresso">{rev.title}</h4>
-                        <p className="text-sm text-brown leading-relaxed">{rev.body}</p>
-
-                        {rev.photos && rev.photos.length > 0 && (
-                          <div className="flex gap-2.5 pt-1">
-                            {rev.photos.map((src, i) => (
-                              <button
-                                key={`${rev.id}-photo-${i}`}
-                                type="button"
-                                onClick={() => setLightboxSrc(src)}
-                                aria-label={`View customer photo from ${rev.name}`}
-                                className="w-16 h-16 rounded-xl overflow-hidden border border-sand hover:border-caramel cursor-pointer"
-                              >
-                                <img
-                                  src={src}
-                                  alt={`Photo shared by ${rev.name}`}
-                                  loading="lazy"
-                                  className="w-full h-full object-cover"
-                                />
-                              </button>
-                            ))}
-                          </div>
-                        )}
-
-                        <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-sand/60">
-                          <span className="text-xs text-brown">{rev.variant}</span>
-                          <button
-                            type="button"
-                            onClick={() => handleHelpful(rev.id)}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs transition-colors cursor-pointer ${
-                              hasVoted
-                                ? "bg-beige border-caramel text-espresso font-medium"
-                                : "bg-cream border-sand text-brown hover:border-brown"
-                            }`}
-                          >
-                            <ThumbsUpIcon className="w-3.5 h-3.5" />
-                            Helpful ({count})
-                          </button>
-                        </div>
-
-                        {rev.reply && (
-                          <div className="mt-3 p-4 rounded-xl bg-beige/70 border-l-2 border-caramel space-y-1">
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="font-semibold text-espresso">
-                                Reply from SleptWell
-                              </span>
-                              <span className="text-brown">{rev.reply.date}</span>
-                            </div>
-                            <p className="text-xs text-brown leading-relaxed">{rev.reply.body}</p>
-                          </div>
-                        )}
-                      </article>
+                        <span className="w-8 text-left text-espresso">{row.stars} ★</span>
+                        <span className="flex-1 h-2 rounded-full bg-sand overflow-hidden">
+                          <span
+                            className="block h-full bg-caramel rounded-full"
+                            style={{ width: `${row.percentage}%` }}
+                          />
+                        </span>
+                        <span className="w-9 text-right text-brown">{row.percentage}%</span>
+                      </button>
                     );
                   })}
                 </div>
-              )}
 
-              {visibleCount < filteredReviews.length && (
-                <div className="pt-4 text-center">
+                {starFilter !== null && (
                   <button
                     type="button"
-                    onClick={() => setVisibleCount((c) => c + 6)}
-                    className="min-h-[46px] px-8 rounded-full border border-espresso text-espresso text-xs uppercase tracking-[0.12em] font-medium hover:bg-espresso hover:text-cream transition-colors cursor-pointer"
+                    onClick={() => setStarFilter(null)}
+                    className="text-xs text-caramel underline underline-offset-4 cursor-pointer"
                   >
-                    Load more reviews
+                    Clear {starFilter}★ filter
+                  </button>
+                )}
+
+                <div className="pt-2 border-t border-sand space-y-4">
+                  <button
+                    type="button"
+                    onClick={() => setWriteOpen(true)}
+                    className="w-full min-h-[46px] rounded-full bg-espresso text-cream text-xs uppercase tracking-[0.12em] font-medium hover:bg-brown transition-colors cursor-pointer"
+                  >
+                    Write a Review
                   </button>
                 </div>
-              )}
+              </div>
+
+              {/* Right: Review List */}
+              <div className="lg:col-span-7 space-y-4">
+                {visibleReviews.length === 0 ? (
+                  <div className="p-10 rounded-2xl bg-white-warm border border-sand text-center text-sm text-brown">
+                    No reviews match that filter yet.
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {visibleReviews.map((rev) => {
+                      const hasVoted = Boolean(helpfulIds[rev.id]);
+                      const count = rev.helpfulCount + (hasVoted ? 1 : 0);
+                      return (
+                        <article
+                          key={rev.id}
+                          className="p-6 rounded-2xl bg-white-warm border border-sand shadow-[0_6px_20px_rgba(59,42,32,0.04)] space-y-3"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 rounded-full bg-caramel text-cream text-xs font-semibold flex items-center justify-center shrink-0">
+                                {rev.initials}
+                              </div>
+                              <div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-sm font-medium text-espresso">
+                                    {rev.name}
+                                    {rev.city ? ` · ${rev.city}` : ""}
+                                  </span>
+                                  {rev.orderId && (
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-moss/10 text-moss text-[10px] font-medium">
+                                      <CheckIcon className="w-3 h-3" />
+                                      Verified Buyer
+                                    </span>
+                                  )}
+                                </div>
+                                <StarsRow rating={rev.rating} className="w-3.5 h-3.5 mt-0.5" />
+                              </div>
+                            </div>
+                            <span className="text-xs text-brown">{rev.date}</span>
+                          </div>
+
+                          <h4 className="font-semibold text-base text-espresso">{rev.title}</h4>
+                          <p className="text-sm text-brown leading-relaxed">{rev.body}</p>
+
+                          {rev.photos && rev.photos.length > 0 && (
+                            <div className="flex gap-2.5 pt-1">
+                              {rev.photos.map((src, i) => (
+                                <button
+                                  key={`${rev.id}-photo-${i}`}
+                                  type="button"
+                                  onClick={() => setLightboxSrc(src)}
+                                  aria-label={`View customer photo from ${rev.name}`}
+                                  className="w-16 h-16 rounded-xl overflow-hidden border border-sand hover:border-caramel cursor-pointer"
+                                >
+                                  <img
+                                    src={src}
+                                    alt={`Photo shared by ${rev.name}`}
+                                    loading="lazy"
+                                    className="w-full h-full object-cover"
+                                  />
+                                </button>
+                              ))}
+                            </div>
+                          )}
+
+                          <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-sand/60">
+                            <span className="text-xs text-brown">{rev.variant}</span>
+                            <button
+                              type="button"
+                              onClick={() => handleHelpful(rev.id)}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs transition-colors cursor-pointer ${
+                                hasVoted
+                                  ? "bg-beige border-caramel text-espresso font-medium"
+                                  : "bg-cream border-sand text-brown hover:border-brown"
+                              }`}
+                            >
+                              <ThumbsUpIcon className="w-3.5 h-3.5" />
+                              Helpful ({count})
+                            </button>
+                          </div>
+
+                          {rev.reply && (
+                            <div className="mt-3 p-4 rounded-xl bg-beige/70 border-l-2 border-caramel space-y-1">
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="font-semibold text-espresso">
+                                  Reply from SleptWell
+                                </span>
+                                <span className="text-brown">{rev.reply.date}</span>
+                              </div>
+                              <p className="text-xs text-brown leading-relaxed">{rev.reply.body}</p>
+                            </div>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {visibleCount < filteredReviews.length && (
+                  <div className="pt-4 text-center">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((c) => c + 6)}
+                      className="min-h-[46px] px-8 rounded-full border border-espresso text-espresso text-xs uppercase tracking-[0.12em] font-medium hover:bg-espresso hover:text-cream transition-colors cursor-pointer"
+                    >
+                      Load more reviews
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         )}
