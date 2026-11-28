@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { BRAND, FAQ_ITEMS, IMAGES, PRODUCT } from "@/lib/config";
 import { PLACEHOLDER_REVIEWS, computeReviewStats } from "@/lib/reviews";
 import { listReviews } from "@/lib/server/db";
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function ProductPage() {
+async function ProductJsonLd() {
   const realApproved = await listReviews("approved");
   const activeReviews =
     realApproved.length > 0
@@ -62,6 +63,15 @@ export default async function ProductPage() {
       : {}),
   };
 
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+    />
+  );
+}
+
+export default function ProductPage() {
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -77,10 +87,9 @@ export default async function ProductPage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
-      />
+      <Suspense fallback={null}>
+        <ProductJsonLd />
+      </Suspense>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
