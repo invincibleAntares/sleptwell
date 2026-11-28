@@ -24,6 +24,8 @@ export interface OrderAddress {
   pincode: string;
   city: string;
   state: string;
+  lat?: number | null;
+  lng?: number | null;
 }
 
 export interface OrderRecord {

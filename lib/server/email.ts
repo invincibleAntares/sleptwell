@@ -68,6 +68,11 @@ export async function sendOrderConfirmationEmail(order: OrderRecord) {
         ${order.address.name} (${order.address.phone})<br/>
         ${order.address.addressLine}<br/>
         ${order.address.city}, ${order.address.state} - ${order.address.pincode}
+        ${
+          typeof order.address.lat === "number" && typeof order.address.lng === "number"
+            ? `<br/><span style="color:#7A5A3E;">Pinned Location: ${order.address.lat}, ${order.address.lng} (<a href="https://maps.google.com/?q=${order.address.lat},${order.address.lng}" style="color:#3B2A20;">View on Map</a>)</span>`
+            : ""
+        }
       </div>
       <p style="font-family: sans-serif; font-size: 13px; color: #4F6248; font-weight: 600; margin: 0 0 18px;">
         Estimated Delivery: 1–3 business days (ships within 24 hours)

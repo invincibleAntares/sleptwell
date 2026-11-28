@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BRAND, IMAGES, PRODUCT, formatINR } from "@/lib/config";
+import { LocationPicker } from "@/components/LocationPicker";
 import { STORAGE_BUYNOW_KEY, useStore, type CartItem } from "@/components/StoreProvider";
 
 declare global {
@@ -42,6 +43,8 @@ export default function CheckoutPage() {
   const [pincode, setPincode] = useState("");
   const [city, setCity] = useState("");
   const [stateName, setStateName] = useState("");
+  const [lat, setLat] = useState<number | null>(null);
+  const [lng, setLng] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
@@ -191,7 +194,16 @@ export default function CheckoutPage() {
           items: activeItems.map((i) => ({ id: i.id, variant: i.variant, quantity: i.quantity })),
           couponCode,
           idempotencyKey: idempotencyKey || undefined,
-          address: { name, email, phone, addressLine, pincode, city, state: stateName },
+          address: {
+            name,
+            email,
+            phone,
+            addressLine,
+            pincode,
+            city,
+            state: stateName,
+            ...(lat !== null && lng !== null ? { lat, lng } : {}),
+          },
         }),
       });
       const data = await res.json();
@@ -328,6 +340,21 @@ export default function CheckoutPage() {
                   className="min-h-[44px] px-4 rounded-full border border-sand bg-cream text-sm text-espresso focus:border-caramel focus:outline-none"
                 />
               </div>
+
+              <LocationPicker
+                lat={lat}
+                lng={lng}
+                onChange={(coords, detected) => {
+                  setLat(coords.lat);
+                  setLng(coords.lng);
+                  if (detected) {
+                    if (!addressLine && detected.addressLine) setAddressLine(detected.addressLine);
+                    if (!city && detected.city) setCity(detected.city);
+                    if (!stateName && detected.state) setStateName(detected.state);
+                    if (!pincode && detected.pincode) setPincode(detected.pincode);
+                  }
+                }}
+              />
             </div>
 
             <div className="p-6 rounded-2xl bg-white-warm border border-sand space-y-3">

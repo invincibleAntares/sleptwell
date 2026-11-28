@@ -119,6 +119,15 @@ export async function POST(req: Request) {
 
   const ourOrderId = generateOrderId();
   const now = new Date().toISOString();
+  const rawLat = typeof body.address?.lat === "number" && Number.isFinite(body.address.lat)
+    ? body.address.lat
+    : null;
+  const rawLng = typeof body.address?.lng === "number" && Number.isFinite(body.address.lng)
+    ? body.address.lng
+    : null;
+  const validLat = rawLat !== null && rawLat >= -90 && rawLat <= 90 ? Number(rawLat.toFixed(6)) : null;
+  const validLng = rawLng !== null && rawLng >= -180 && rawLng <= 180 ? Number(rawLng.toFixed(6)) : null;
+
   const cleanAddress: OrderAddress = {
     name: body.address!.name!.trim(),
     email: body.address!.email!.trim().toLowerCase(),
@@ -127,6 +136,7 @@ export async function POST(req: Request) {
     pincode: body.address!.pincode!.trim(),
     city: body.address!.city!.trim(),
     state: body.address!.state!.trim(),
+    ...(validLat !== null && validLng !== null ? { lat: validLat, lng: validLng } : {}),
   };
 
   // Online Razorpay Flow: Save CREATED first
