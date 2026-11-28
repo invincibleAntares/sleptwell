@@ -28,6 +28,7 @@ export interface OrderAddress {
 
 export interface OrderRecord {
   orderId: string;
+  idempotencyKey?: string | null;
   razorpayOrderId?: string | null;
   razorpayPaymentId?: string | null;
   refundId?: string | null;
@@ -173,7 +174,7 @@ function mapNeonOrderRow(row: Record<string, unknown>): OrderRecord {
     totalPaise: Number(row.total),
     address: addr,
     trackingStage: (row.tracking_stage as TrackingStage) || "Placed",
-    estimatedDelivery: String(row.estimated_delivery || "3–5 business days"),
+    estimatedDelivery: String(row.estimated_delivery || "1–3 business days"),
     postPaymentDone: Boolean(row.post_payment_done),
     createdAt: new Date(String(row.created_at)).toISOString(),
     paidAt: row.paid_at ? new Date(String(row.paid_at)).toISOString() : null,
@@ -184,15 +185,18 @@ function mapNeonOrderRow(row: Record<string, unknown>): OrderRecord {
 export async function createOrderRecord(order: OrderRecord): Promise<void> {
   if (hasNeonDatabase()) {
     await ensureNeonSchema();
-    await neonQuery(
+    const rows = await neonQuery(
       `INSERT INTO orders (
-        id, razorpay_order_id, status, payment_method, items,
+        id, idempotency_key, razorpay_order_id, status, payment_method, items,
         subtotal, discount, coupon_code, shipping, cod_fee, total,
         customer_name, customer_email, customer_phone, shipping_address,
         tracking_stage, estimated_delivery, post_payment_done, created_at, updated_at
-      ) VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15::jsonb,$16,$17,$18,$19,$20)`,
+      ) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17,$18,$19,$20,$21)
+      ON CONFLICT (idempotency_key) DO NOTHING
+      RETURNING id`,
       [
         order.orderId,
+        order.idempotencyKey ?? null,
         order.razorpayOrderId ?? null,
         order.status,
         order.paymentMethod,
@@ -214,15 +218,20 @@ export async function createOrderRecord(order: OrderRecord): Promise<void> {
         order.updatedAt,
       ]
     );
-    await neonQuery(
-      `INSERT INTO payments_log (order_id, from_status, to_status, source, note, timestamp)
-       VALUES ($1, NULL, $2, 'create', NULL, $3)`,
-      [order.orderId, order.status, order.createdAt]
-    );
+    if (rows.length > 0) {
+      await neonQuery(
+        `INSERT INTO payments_log (order_id, from_status, to_status, source, note, timestamp)
+         VALUES ($1, NULL, $2, 'create', NULL, $3)`,
+        [order.orderId, order.status, order.createdAt]
+      );
+    }
     return;
   }
 
   const db = readLocalDb();
+  if (order.idempotencyKey && db.orders.some((o) => o.idempotencyKey === order.idempotencyKey)) {
+    return;
+  }
   db.orders.unshift(order);
   db.paymentsLog.push({
     orderId: order.orderId,
@@ -232,6 +241,21 @@ export async function createOrderRecord(order: OrderRecord): Promise<void> {
     timestamp: order.createdAt,
   });
   writeLocalDb(db);
+}
+
+export async function getOrderByIdempotencyKey(
+  idempotencyKey: string
+): Promise<OrderRecord | null> {
+  if (!idempotencyKey) return null;
+  if (hasNeonDatabase()) {
+    await ensureNeonSchema();
+    const rows = await neonQuery(`SELECT * FROM orders WHERE idempotency_key = $1 LIMIT 1`, [
+      idempotencyKey,
+    ]);
+    return rows[0] ? mapNeonOrderRow(rows[0]) : null;
+  }
+  const db = readLocalDb();
+  return db.orders.find((o) => o.idempotencyKey === idempotencyKey) ?? null;
 }
 
 export async function setOrderRazorpayId(orderId: string, razorpayOrderId: string): Promise<void> {

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { IMAGES, PRODUCT } from "@/lib/config";
+import { IMAGES } from "@/lib/config";
 import { CheckIcon } from "@/components/Icons";
 
 const SLEEP_POSITIONS = [
@@ -223,89 +223,6 @@ export function ProductStorySections() {
         </div>
       </section>
 
-      {/* Specs, Box Contents & Moved Detail Cards */}
-      <section className="py-14 lg:py-20 bg-beige/60 border-y border-sand reveal">
-
-        {/* Full-Width Lifestyle Break */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
-          <div className="relative rounded-3xl overflow-hidden aspect-[21/9] shadow-[0_14px_40px_rgba(59,42,32,0.10)]">
-            <img
-              src="/7.png"
-              alt="Woman sleeping peacefully on her side with a SleptWell pillow"
-              loading="lazy"
-              className="w-full h-full object-cover object-top"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-espresso/40 via-transparent to-transparent" aria-hidden="true" />
-            <div className="absolute bottom-6 sm:bottom-8 left-6 sm:left-10">
-              <p className="text-xs uppercase tracking-[0.16em] text-cream/80 font-medium mb-1">Side Sleeper Favourite</p>
-              <p className="font-serif text-2xl sm:text-3xl text-cream font-medium">The 11 cm edge bridges your shoulder gap.</p>
-            </div>
-          </div>
-        </div>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {[
-                { label: "Dimensions", value: PRODUCT.dimensions },
-                { label: "Weight", value: PRODUCT.weight },
-                { label: "Outer Cover", value: "Breathable Combed Cotton" },
-                { label: "Care", value: "Machine-washable outer cover" },
-              ].map((spec) => (
-                <div
-                  key={spec.label}
-                  className="p-4 rounded-2xl bg-white-warm border border-sand"
-                >
-                  <p className="text-[11px] uppercase tracking-[0.12em] text-brown">{spec.label}</p>
-                  <p className="text-sm font-medium text-espresso mt-1">{spec.value}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="lg:col-span-5 p-6 rounded-2xl bg-white-warm border border-sand space-y-3">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-caramel font-medium">
-                In the box
-              </p>
-              <ul className="space-y-2 text-sm text-espresso">
-                {[
-                  "1 × SleptWell OEM Neck-Support Pillow",
-                  "1 × Removable Washable Outer Cover",
-                  "1 × Care & Sleep Position Card",
-                ].map((item) => (
-                  <li key={item} className="flex items-center gap-2.5">
-                    <CheckIcon className="w-4 h-4 text-caramel shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4 border-t border-sand">
-            {[
-              {
-                title: "Design & Support",
-                body: "Dual-height wave contour: place the 11 cm edge under your neck for side sleeping, or flip to the 9 cm edge for back sleeping.",
-              },
-              {
-                title: "Materials & Care",
-                body: "Unzip the combed-cotton cover and wash cold on a gentle cycle, then line dry. Spot-clean the inner core if needed.",
-              },
-              {
-                title: "Shipping & Trial",
-                body: "Ships in 24 hours (3–5 day delivery across India). Comes with a 30-night sleep trial and simple 7-day pickup returns.",
-              },
-            ].map((info) => (
-              <div
-                key={info.title}
-                className="p-6 rounded-2xl bg-white-warm border border-sand space-y-2"
-              >
-                <h3 className="font-serif text-xl font-medium text-espresso">{info.title}</h3>
-                <p className="text-sm text-brown leading-relaxed">{info.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
     </>
   );
 }

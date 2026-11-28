@@ -6,7 +6,7 @@ import {
   markOrderFailed,
   markOrderPaid,
 } from "@/lib/server/db";
-import { getRazorpayConfig } from "@/lib/server/env";
+import { getAppOptions, getRazorpayConfig } from "@/lib/server/env";
 import { runPostPaymentOnce } from "@/lib/server/postPayment";
 
 export async function POST(req: Request) {
@@ -38,7 +38,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ verified: true, our_order_id: order.orderId, alreadyProcessed: true });
   }
 
-  const isSimulated = order.razorpayOrderId?.startsWith("order_sim_");
+  const { isProd } = getAppOptions();
+  const isSimulated = !isProd && Boolean(order.razorpayOrderId?.startsWith("order_sim_"));
 
   if (isSimulated) {
     if (body.simulatedOutcome === "failed") {

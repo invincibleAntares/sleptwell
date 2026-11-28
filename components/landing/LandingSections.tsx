@@ -97,7 +97,7 @@ export function LandingSections() {
           </div>
           <div className="lg:col-span-6 space-y-5">
             <p className="text-xs uppercase tracking-[0.12em] text-caramel font-medium">
-              Our Story
+              The Design
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-espresso leading-tight">
               Why Japanese pillows are so low
@@ -108,15 +108,15 @@ export function LandingSections() {
               prop your chin up toward your chest.
             </p>
             <p className="text-base text-brown leading-relaxed">
-              We spent months testing contours until we landed on one honest, universal OEM shape
-              with a breathable cotton cover you can actually wash every week.
+              We refined the contour into one universal OEM shape with a breathable cotton cover you
+              can wash every week.
             </p>
             <div className="pt-2">
               <Link
-                href="/about"
+                href="/product"
                 className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-semibold text-espresso hover:text-caramel transition-colors"
               >
-                Read the full story
+                Explore the pillow
                 <ArrowRightIcon className="w-4 h-4" />
               </Link>
             </div>

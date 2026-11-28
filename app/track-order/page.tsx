@@ -60,9 +60,7 @@ export default function TrackOrderPage() {
           Track your pillow
         </h1>
         <p className="text-sm text-brown">
-          Enter your Order ID and the email or phone number used at checkout. (Demo order:{" "}
-          <span className="font-medium text-espresso">SW-10421</span> /{" "}
-          <span className="font-medium text-espresso">demo@sleptwell.in</span>)
+          Enter your Order ID and the email or phone number used at checkout.
         </p>
       </header>
 

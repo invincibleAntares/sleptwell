@@ -41,7 +41,7 @@ export async function GET(
     <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #E4D5BE;padding-bottom:20px;">
       <div>
         <h1 style="font-family:Georgia,serif;margin:0;font-size:28px;">SleptWell</h1>
-        <p style="margin:4px 0 0;font-size:12px;color:#7A5A3E;">${BUSINESS_INFO.legalName}<br>GSTIN: ${BUSINESS_INFO.gstin}<br>${BUSINESS_INFO.registeredAddress}</p>
+        <p style="margin:4px 0 0;font-size:12px;color:#7A5A3E;">${BUSINESS_INFO.supportEmail} · ${BUSINESS_INFO.countryOfOrigin}</p>
       </div>
       <div style="text-align:right;font-size:13px;">
         <strong>TAX INVOICE</strong><br>

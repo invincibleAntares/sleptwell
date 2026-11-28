@@ -18,7 +18,7 @@ function OrderFailedContent() {
       </h1>
       <p className="text-sm text-brown leading-relaxed">
         No money was captured for {orderId ? `order ${orderId}` : "this attempt"}. Your bag is
-        still saved whenever you&apos;d like to try again, or switch to Cash on Delivery.
+        still saved whenever you&apos;d like to try again.
       </p>
       <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
         <Link

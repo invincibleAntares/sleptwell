@@ -30,7 +30,7 @@ export default function TermsPage() {
       <section id="site-use" className="space-y-2 scroll-mt-28">
         <h2 className="font-serif text-2xl text-espresso">1. Use of the Site</h2>
         <p>
-          By browsing or ordering from {BRAND.name} ({BUSINESS_INFO.legalName}), you agree to
+          By browsing or ordering from {BRAND.name}, you agree to
           provide accurate delivery and contact information and to use this website for lawful
           personal shopping only.
         </p>
@@ -58,7 +58,7 @@ export default function TermsPage() {
         <h2 className="font-serif text-2xl text-espresso">4. Intellectual Property</h2>
         <p>
           All copy, product photography, graphics, and the {BRAND.name} name and mark belong to{" "}
-          {BUSINESS_INFO.legalName} and may not be reproduced without written permission.
+          {BRAND.name} and may not be reproduced without written permission.
         </p>
       </section>
 
@@ -74,7 +74,7 @@ export default function TermsPage() {
       <section id="liability" className="space-y-2 scroll-mt-28">
         <h2 className="font-serif text-2xl text-espresso">6. Limitation of Liability</h2>
         <p>
-          To the maximum extent permitted by Indian law, {BUSINESS_INFO.legalName}&apos;s total
+          To the maximum extent permitted by Indian law, {BRAND.name}&apos;s total
           liability for any claim arising out of an order is limited to the amount you paid for that
           order.
         </p>
@@ -83,8 +83,7 @@ export default function TermsPage() {
       <section id="law" className="space-y-2 scroll-mt-28">
         <h2 className="font-serif text-2xl text-espresso">7. Governing Law &amp; Amendments</h2>
         <p>
-          These terms are governed by the laws of India, with courts in{" "}
-          <strong>{BUSINESS_INFO.jurisdictionCity}</strong> holding exclusive jurisdiction. We may
+          These terms are governed by the laws of India. We may
           update these terms occasionally; the date at the top reflects the latest version.
         </p>
       </section>

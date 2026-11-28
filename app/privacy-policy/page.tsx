@@ -15,7 +15,7 @@ const SECTIONS = [
   { id: "third-parties", title: "3. Third-Party Services" },
   { id: "retention", title: "4. Data Retention" },
   { id: "rights", title: "5. Your Rights (DPDP Act 2023)" },
-  { id: "contact", title: "6. Privacy & Grievance Contact" },
+  { id: "contact", title: "6. Privacy Contact" },
 ];
 
 export default function PrivacyPolicyPage() {
@@ -85,15 +85,14 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section id="contact" className="space-y-2 scroll-mt-28">
-        <h2 className="font-serif text-2xl text-espresso">6. Privacy &amp; Grievance Contact</h2>
+        <h2 className="font-serif text-2xl text-espresso">6. Privacy Contact</h2>
         <p>
-          For any privacy request or grievance, write to our Grievance Officer,{" "}
-          <strong>{BUSINESS_INFO.grievanceOfficerName}</strong>, at{" "}
+          For any privacy request or question about your data, write to us at{" "}
           <a
-            href={`mailto:${BUSINESS_INFO.grievanceOfficerEmail}`}
+            href={`mailto:${BUSINESS_INFO.supportEmail}`}
             className="underline text-espresso hover:text-caramel"
           >
-            {BUSINESS_INFO.grievanceOfficerEmail}
+            {BUSINESS_INFO.supportEmail}
           </a>
           .
         </p>

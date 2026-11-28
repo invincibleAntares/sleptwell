@@ -30,7 +30,7 @@ export function GlobalModals() {
 
   const quickLinks = [
     { label: PRODUCT.name, href: "/product" },
-    { label: "Our Story (About SleptWell)", href: "/about" },
+    { label: "About SleptWell", href: "/about" },
     { label: "Track Your Order", href: "/track-order" },
     { label: "Frequently Asked Questions", href: "/faq" },
     { label: "Shipping & Delivery Policy", href: "/shipping-policy" },
@@ -116,36 +116,16 @@ export function GlobalModals() {
             </div>
             <div className="mt-5 space-y-4">
               <p className="text-sm text-brown">
-                Need to check where your pillow is, or sign in for order updates?
+                No account needed — enter your Order ID and checkout email or phone on our tracking
+                page to check live delivery status (1–3 business days).
               </p>
               <Link
                 href="/track-order"
                 onClick={closeAccount}
-                className="w-full min-h-[46px] rounded-full border border-espresso text-espresso text-sm font-medium flex items-center justify-center hover:bg-beige transition-colors"
+                className="w-full min-h-[46px] rounded-full bg-espresso text-cream text-sm font-medium flex items-center justify-center hover:bg-brown transition-colors"
               >
-                Track an Existing Order
+                Track Your Order
               </Link>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  closeAccount();
-                  showToast("If you have an order with us, check your inbox for updates.", "success");
-                }}
-                className="space-y-3 pt-2 border-t border-sand"
-              >
-                <input
-                  required
-                  type="email"
-                  placeholder="Email address"
-                  className="w-full min-h-[44px] px-4 rounded-full border border-sand bg-white-warm text-sm text-espresso focus:border-caramel focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="w-full min-h-[46px] rounded-full bg-espresso text-cream text-sm font-medium hover:bg-brown transition-colors cursor-pointer"
-                >
-                  Send Sign-In Link
-                </button>
-              </form>
             </div>
           </div>
         </div>

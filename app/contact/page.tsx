@@ -61,25 +61,6 @@ export default function ContactPage() {
               </p>
               <p className="text-brown">{BUSINESS_INFO.businessHours}</p>
             </div>
-            <div>
-              <p className="text-xs uppercase tracking-[0.12em] text-caramel font-medium">
-                Registered Address
-              </p>
-              <p className="text-brown">{BUSINESS_INFO.registeredAddress}</p>
-            </div>
-          </div>
-
-          <div className="p-6 rounded-2xl bg-white-warm border border-sand space-y-2 text-xs text-brown leading-relaxed">
-            <p className="uppercase tracking-[0.12em] text-espresso font-semibold">
-              Legal &amp; Business Information
-            </p>
-            <p>Legal Entity: {BUSINESS_INFO.legalName}</p>
-            <p>GSTIN: {BUSINESS_INFO.gstin}</p>
-            <p>
-              Grievance Officer: {BUSINESS_INFO.grievanceOfficerName} (
-              {BUSINESS_INFO.grievanceOfficerEmail})
-            </p>
-            <p>Country of Origin: {BUSINESS_INFO.countryOfOrigin}</p>
           </div>
 
           <div className="p-6 rounded-2xl bg-beige/50 border border-sand space-y-2">

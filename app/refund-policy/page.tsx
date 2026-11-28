@@ -68,8 +68,7 @@ export default function RefundPolicyPage() {
         <p>
           Prepaid orders (UPI, cards, netbanking) are refunded to your{" "}
           <strong>original payment method</strong> within 5 to 7 business days after pickup
-          verification. For COD orders, we send a secure payout link or UPI transfer to your
-          nominated account.
+          verification.
         </p>
       </section>
 

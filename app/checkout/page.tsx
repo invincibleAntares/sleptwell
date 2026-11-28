@@ -33,7 +33,7 @@ export default function CheckoutPage() {
 
   const [buyNowItems, setBuyNowItems] = useState<CartItem[] | null>(null);
   const [couponInput, setCouponInput] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"online" | "cod">("online");
+  const [idempotencyKey, setIdempotencyKey] = useState("");
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -77,6 +77,19 @@ export default function CheckoutPage() {
   }, []);
 
   const activeItems = buyNowItems ?? cart;
+  const cartSignature = JSON.stringify({
+    items: activeItems.map((i) => ({ id: i.id, variant: i.variant, quantity: i.quantity })),
+    couponCode,
+  });
+
+  useEffect(() => {
+    const key =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? `sw_${crypto.randomUUID()}`
+        : `sw_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    setIdempotencyKey(key);
+  }, [cartSignature]);
+
   const subtotal = activeItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const discountAmount =
     couponCode === BRAND.couponCode && subtotal > 0
@@ -85,8 +98,7 @@ export default function CheckoutPage() {
   const afterDiscount = Math.max(0, subtotal - discountAmount);
   const shippingFee =
     subtotal === 0 ? 0 : subtotal >= BRAND.freeShippingThreshold ? 0 : BRAND.shippingFee;
-  const codFee = paymentMethod === "cod" && BRAND.codEnabled ? BRAND.codFee : 0;
-  const grandTotal = afterDiscount + shippingFee + codFee;
+  const grandTotal = afterDiscount + shippingFee;
 
   const openRazorpayModal = async (orderData: {
     key_id: string;
@@ -171,11 +183,14 @@ export default function CheckoutPage() {
     try {
       const res = await fetch("/api/payment/create-order", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(idempotencyKey ? { "x-idempotency-key": idempotencyKey } : {}),
+        },
         body: JSON.stringify({
           items: activeItems.map((i) => ({ id: i.id, variant: i.variant, quantity: i.quantity })),
           couponCode,
-          paymentMethod,
+          idempotencyKey: idempotencyKey || undefined,
           address: { name, email, phone, addressLine, pincode, city, state: stateName },
         }),
       });
@@ -183,12 +198,6 @@ export default function CheckoutPage() {
       if (!res.ok) {
         setError(data.error || "Something went wrong creating your order.");
         setSubmitting(false);
-        return;
-      }
-
-      if (data.mode === "cod") {
-        if (!buyNowItems) clearCart();
-        router.push(`/order-success?orderId=${encodeURIComponent(data.our_order_id)}`);
         return;
       }
 
@@ -323,35 +332,12 @@ export default function CheckoutPage() {
 
             <div className="p-6 rounded-2xl bg-white-warm border border-sand space-y-3">
               <h2 className="font-serif text-2xl text-espresso">Payment Method</h2>
-              <label className="flex items-center justify-between p-4 rounded-xl border border-sand bg-cream cursor-pointer">
-                <span className="flex items-center gap-3 text-sm font-medium text-espresso">
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    checked={paymentMethod === "online"}
-                    onChange={() => setPaymentMethod("online")}
-                    className="accent-espresso"
-                  />
+              <div className="flex items-center justify-between p-4 rounded-xl border border-sand bg-cream">
+                <span className="text-sm font-medium text-espresso">
                   Pay online (UPI / Card / Netbanking)
                 </span>
-                <span className="text-xs text-moss font-medium">No extra fee</span>
-              </label>
-
-              {BRAND.codEnabled && (
-                <label className="flex items-center justify-between p-4 rounded-xl border border-sand bg-cream cursor-pointer">
-                  <span className="flex items-center gap-3 text-sm font-medium text-espresso">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      checked={paymentMethod === "cod"}
-                      onChange={() => setPaymentMethod("cod")}
-                      className="accent-espresso"
-                    />
-                    Cash on Delivery (COD)
-                  </span>
-                  <span className="text-xs text-brown">+{formatINR(BRAND.codFee)} COD fee</span>
-                </label>
-              )}
+                <span className="text-xs text-moss font-medium">Instant &amp; Secure</span>
+              </div>
             </div>
 
             {error && (
@@ -376,8 +362,6 @@ export default function CheckoutPage() {
             >
               {submitting
                 ? "Opening Checkout..."
-                : paymentMethod === "cod"
-                ? `Place COD Order · ${formatINR(grandTotal)}`
                 : `Pay ${formatINR(grandTotal)} Securely`}
             </button>
 
@@ -467,16 +451,13 @@ export default function CheckoutPage() {
                 <span>Shipping</span>
                 <span>{shippingFee === 0 ? "Free" : formatINR(shippingFee)}</span>
               </div>
-              {codFee > 0 && (
-                <div className="flex justify-between text-brown">
-                  <span>COD Handling Fee</span>
-                  <span>{formatINR(codFee)}</span>
-                </div>
-              )}
               <div className="flex justify-between pt-2 border-t border-sand font-semibold text-base text-espresso">
                 <span>Total</span>
                 <span>{formatINR(grandTotal)}</span>
               </div>
+              <p className="text-xs text-moss pt-1">
+                Ships within 24 hours · Delivery in 1–3 business days
+              </p>
             </div>
           </aside>
         </div>

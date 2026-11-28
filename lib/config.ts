@@ -10,8 +10,8 @@ export const BRAND = {
   currency: "₹",
   freeShippingThreshold: 999,
   shippingFee: 79,
-  codEnabled: true,
-  codFee: 49,
+  codEnabled: false,
+  codFee: 0,
   couponCode: "SLEEP10",
   couponDiscountRate: 0.1, // 10% off subtotal
   // Update totalCustomers with your real customer count. Hidden automatically if < 50.
@@ -27,20 +27,13 @@ export const BRAND = {
 } as const;
 
 export const BUSINESS_INFO = {
-  // REPLACE WITH YOUR REAL REGISTERED BUSINESS DETAILS BEFORE LAUNCH
-  legalName: "REPLACE: SleptWell Sleep Goods Pvt. Ltd.",
-  gstin: "REPLACE: 27AABCS1234F1Z5",
-  registeredAddress: "REPLACE: 402, Lotus Courtyard, Indiranagar 100ft Road, Bengaluru, Karnataka 560038, India",
-  supportEmail: "care@sleptwell.in",
-  ownerEmail: "orders@sleptwell.in",
-  whatsappNumber: "919999999999",
-  whatsappDisplay: "+91 99999 99999",
+  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "care@sleptwell.store",
+  ownerEmail: process.env.NEXT_PUBLIC_OWNER_EMAIL || "orders@sleptwell.store",
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919999999999",
+  whatsappDisplay: process.env.NEXT_PUBLIC_WHATSAPP_DISPLAY || "+91 99999 99999",
   businessHours: "Mon – Sat, 10:00 AM – 6:30 PM IST",
-  grievanceOfficerName: "REPLACE: Aarav Mehta",
-  grievanceOfficerEmail: "grievance@sleptwell.in",
-  jurisdictionCity: "REPLACE: Bengaluru, Karnataka",
   countryOfOrigin: "India",
-  siteUrl: "https://sleptwell.in",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://sleptwell.store",
 } as const;
 
 export const ANNOUNCEMENTS = [
@@ -165,7 +158,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Orders and Shipping",
     question: "How long does delivery take?",
     answer:
-      "Orders ship within 24 hours on business days and typically reach you in 3 to 5 days across India. Shipping is free over ₹999 (otherwise ₹79).",
+      "Orders ship within 24 hours on business days and typically reach you in 1 to 3 business days across India. Shipping is free over ₹999 (otherwise ₹79).",
   },
   {
     category: "Orders and Shipping",
@@ -189,7 +182,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Payments",
     question: "What payment methods do you accept?",
     answer:
-      "We accept UPI, Visa, Mastercard, RuPay, netbanking, and wallets via Razorpay, plus Cash on Delivery (₹49 COD handling fee) across serviceable pincodes.",
+      "We accept UPI, Visa, Mastercard, RuPay, netbanking, and wallets securely via Razorpay.",
   },
   {
     category: "Payments",

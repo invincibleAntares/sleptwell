@@ -37,9 +37,10 @@ export function getRazorpayConfig() {
 }
 
 export function getAppOptions() {
-  const codEnabled = (process.env.COD_ENABLED ?? "true").toLowerCase() !== "false";
-  const codFeeInr = Math.max(0, Number(process.env.COD_FEE ?? 49) || 49);
-  return { codEnabled, codFeeInr };
+  const codEnabled = (process.env.COD_ENABLED ?? "false").toLowerCase() === "true";
+  const codFeeInr = Math.max(0, Number(process.env.COD_FEE ?? 0) || 0);
+  const isProd = process.env.NODE_ENV === "production";
+  return { codEnabled, codFeeInr, isProd };
 }
 
 export function validateRequiredEnv(requiredKeys: string[]): string[] {

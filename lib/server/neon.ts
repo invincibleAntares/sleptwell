@@ -53,6 +53,7 @@ export async function ensureNeonSchema(): Promise<void> {
   await neonQuery(`
     CREATE TABLE IF NOT EXISTS orders (
       id TEXT PRIMARY KEY,
+      idempotency_key TEXT UNIQUE,
       razorpay_order_id TEXT UNIQUE,
       razorpay_payment_id TEXT,
       refund_id TEXT,
@@ -71,12 +72,16 @@ export async function ensureNeonSchema(): Promise<void> {
       customer_phone TEXT NOT NULL,
       shipping_address JSONB NOT NULL,
       tracking_stage TEXT NOT NULL DEFAULT 'Placed',
-      estimated_delivery TEXT NOT NULL DEFAULT '3–5 business days',
+      estimated_delivery TEXT NOT NULL DEFAULT '1–3 business days',
       post_payment_done BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       paid_at TIMESTAMPTZ,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+  `);
+
+  await neonQuery(`
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS idempotency_key TEXT UNIQUE;
   `);
 
   await neonQuery(`

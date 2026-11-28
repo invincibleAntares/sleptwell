@@ -38,9 +38,8 @@ export default function ShippingPolicyPage() {
       <section id="timelines" className="space-y-2 scroll-mt-28">
         <h2 className="font-serif text-2xl text-espresso">2. Delivery Timelines</h2>
         <p>
-          Most metro cities (Bengaluru, Mumbai, Delhi NCR, Pune, Hyderabad, Chennai) receive orders
-          in 2 to 4 business days. Rest of India typically takes 3 to 5 business days. Remote
-          locations may take up to 7 days.
+          Orders across India typically arrive in <strong>1 to 3 business days</strong> after
+          dispatch. Remote locations may occasionally take an extra day.
         </p>
       </section>
 
@@ -48,8 +47,7 @@ export default function ShippingPolicyPage() {
         <h2 className="font-serif text-2xl text-espresso">3. Shipping Charges</h2>
         <p>
           Standard shipping is <strong>free on all orders over ₹999</strong>. For orders under
-          ₹999, a flat ₹79 shipping fee applies. Cash on Delivery (COD) carries an additional ₹49
-          handling fee charged by our courier partner.
+          ₹999, a flat ₹79 shipping fee applies.
         </p>
       </section>
 
@@ -68,8 +66,7 @@ export default function ShippingPolicyPage() {
       <section id="pincodes" className="space-y-2 scroll-mt-28">
         <h2 className="font-serif text-2xl text-espresso">5. Serviceable Pincodes</h2>
         <p>
-          We ship across 19,000+ Indian pincodes through reliable national couriers. If your
-          pincode isn&apos;t reachable for COD, you can still complete your order with UPI or card.
+          We ship across 19,000+ Indian pincodes through reliable national express couriers.
         </p>
       </section>
 

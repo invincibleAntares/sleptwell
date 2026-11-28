@@ -3,12 +3,12 @@ import { NextResponse } from "next/server";
 import { calculateOrderInPaise } from "@/lib/server/catalog";
 import {
   createOrderRecord,
+  getOrderByIdempotencyKey,
   setOrderRazorpayId,
   type OrderAddress,
   type OrderRecord,
 } from "@/lib/server/db";
 import { getAppOptions, getRazorpayConfig } from "@/lib/server/env";
-import { runPostPaymentOnce } from "@/lib/server/postPayment";
 import { checkRateLimit, getClientIp } from "@/lib/server/rateLimit";
 
 function validateAddress(addr: Partial<OrderAddress>): string | null {
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
   let body: {
     items?: { id: string; variant?: string; quantity: number }[];
     couponCode?: string | null;
-    paymentMethod?: "online" | "cod";
+    idempotencyKey?: string | null;
     address?: Partial<OrderAddress>;
   };
 
@@ -59,10 +59,46 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: addressError }, { status: 400 });
   }
 
-  const { codEnabled, codFeeInr } = getAppOptions();
-  const paymentMethod: "online" | "cod" = body.paymentMethod === "cod" ? "cod" : "online";
-  if (paymentMethod === "cod" && !codEnabled) {
-    return NextResponse.json({ error: "Cash on Delivery is currently disabled." }, { status: 400 });
+  const { isProd } = getAppOptions();
+  const { keyId, keySecret, hasValidKeys } = getRazorpayConfig();
+
+  if (isProd && !hasValidKeys) {
+    return NextResponse.json(
+      { error: "Payment gateway is not configured for production." },
+      { status: 500 }
+    );
+  }
+
+  const rawIdemKey =
+    (body.idempotencyKey || req.headers.get("x-idempotency-key") || "").trim().slice(0, 128) || null;
+
+  if (rawIdemKey) {
+    const existing = await getOrderByIdempotencyKey(rawIdemKey);
+    if (existing) {
+      if (existing.status === "PAID") {
+        return NextResponse.json(
+          { error: "This order has already been paid.", alreadyPaid: true, our_order_id: existing.orderId },
+          { status: 409 }
+        );
+      }
+      if (existing.razorpayOrderId && (existing.status === "CREATED" || existing.status === "FAILED")) {
+        const isSim = existing.razorpayOrderId.startsWith("order_sim_");
+        return NextResponse.json({
+          mode: isSim ? "simulated_test" : "razorpay",
+          key_id: isSim ? "rzp_test_SIMULATED" : keyId,
+          razorpay_order_id: existing.razorpayOrderId,
+          amount: existing.totalPaise,
+          currency: "INR",
+          our_order_id: existing.orderId,
+          idempotentReuse: true,
+          prefill: {
+            name: existing.address.name,
+            email: existing.address.email,
+            contact: existing.address.phone,
+          },
+        });
+      }
+    }
   }
 
   let totals;
@@ -70,9 +106,9 @@ export async function POST(req: Request) {
     totals = calculateOrderInPaise({
       items: body.items ?? [],
       couponCode: body.couponCode,
-      paymentMethod,
-      codEnabled,
-      codFeeInr,
+      paymentMethod: "online",
+      codEnabled: false,
+      codFeeInr: 0,
     });
   } catch (err) {
     return NextResponse.json(
@@ -93,40 +129,10 @@ export async function POST(req: Request) {
     state: body.address!.state!.trim(),
   };
 
-  // COD Flow
-  if (paymentMethod === "cod") {
-    const codOrder: OrderRecord = {
-      orderId: ourOrderId,
-      status: "PENDING_COD",
-      paymentMethod: "cod",
-      items: totals.items,
-      subtotalPaise: totals.subtotalPaise,
-      discountPaise: totals.discountPaise,
-      couponCode: totals.couponCode,
-      shippingPaise: totals.shippingPaise,
-      codFeePaise: totals.codFeePaise,
-      totalPaise: totals.totalPaise,
-      address: cleanAddress,
-      trackingStage: "Placed",
-      estimatedDelivery: "3–5 business days",
-      postPaymentDone: false,
-      createdAt: now,
-      updatedAt: now,
-    };
-    await createOrderRecord(codOrder);
-    await runPostPaymentOnce(codOrder);
-
-    return NextResponse.json({
-      mode: "cod",
-      our_order_id: ourOrderId,
-      amount: totals.totalPaise,
-      currency: "INR",
-    });
-  }
-
   // Online Razorpay Flow: Save CREATED first
   const pendingOrder: OrderRecord = {
     orderId: ourOrderId,
+    idempotencyKey: rawIdemKey,
     status: "CREATED",
     paymentMethod: "online",
     items: totals.items,
@@ -138,14 +144,13 @@ export async function POST(req: Request) {
     totalPaise: totals.totalPaise,
     address: cleanAddress,
     trackingStage: "Placed",
-    estimatedDelivery: "3–5 business days",
+    estimatedDelivery: "1–3 business days",
     postPaymentDone: false,
     createdAt: now,
     updatedAt: now,
   };
   await createOrderRecord(pendingOrder);
 
-  const { keyId, keySecret, hasValidKeys } = getRazorpayConfig();
   let razorpayOrderId = `order_sim_${crypto.randomBytes(6).toString("hex")}`;
   let mode: "razorpay" | "simulated_test" = "simulated_test";
 
@@ -165,6 +170,7 @@ export async function POST(req: Request) {
           notes: {
             our_order_id: ourOrderId,
             customer_email: cleanAddress.email,
+            coupon_code: totals.couponCode || "none",
           },
         }),
       });

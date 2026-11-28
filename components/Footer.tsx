@@ -111,7 +111,7 @@ export function Footer() {
               <ul className="space-y-2.5 text-sm text-sand/90 font-light">
                 <li>
                   <Link href="/about" className="hover:text-cream transition-colors">
-                    Our Story
+                    About
                   </Link>
                 </li>
                 <li>
@@ -165,41 +165,12 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Legal and Business Information (Indian E-Commerce Compliance) */}
-        <div className="mt-12 pt-6 border-t border-brown/35 text-xs text-sand/75 leading-relaxed grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <p className="uppercase tracking-[0.1em] text-caramel font-medium mb-1">
-              Legal &amp; Business Information
-            </p>
-            <p>
-              {BUSINESS_INFO.legalName} · GSTIN: {BUSINESS_INFO.gstin} · Country of Origin:{" "}
-              {BUSINESS_INFO.countryOfOrigin}
-            </p>
-            <p>{BUSINESS_INFO.registeredAddress}</p>
-          </div>
-          <div className="md:text-right">
-            <p className="uppercase tracking-[0.1em] text-caramel font-medium mb-1">
-              Grievance Officer
-            </p>
-            <p>
-              {BUSINESS_INFO.grievanceOfficerName} ·{" "}
-              <a
-                href={`mailto:${BUSINESS_INFO.grievanceOfficerEmail}`}
-                className="underline hover:text-cream"
-              >
-                {BUSINESS_INFO.grievanceOfficerEmail}
-              </a>
-            </p>
-            <p>{BUSINESS_INFO.businessHours}</p>
-          </div>
-        </div>
-
         {/* Bottom Bar */}
-        <div className="mt-8 pt-6 border-t border-brown/40 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="mt-12 pt-6 border-t border-brown/40 flex flex-col sm:flex-row items-center justify-between gap-6">
           <p className="text-xs text-sand/80">© 2026 {BRAND.name}. All rights reserved.</p>
 
           <div className="flex flex-wrap items-center gap-2" aria-label="Accepted payment methods">
-            {["UPI", "VISA", "Mastercard", "RuPay", "COD"].map((method) => (
+            {["UPI", "VISA", "Mastercard", "RuPay"].map((method) => (
               <span
                 key={method}
                 className="px-2.5 py-1 rounded-md border border-sand/30 bg-brown/20 text-[11px] tracking-wider text-sand"
