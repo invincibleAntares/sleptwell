@@ -42,10 +42,10 @@ export default function AboutPage() {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-sand bg-beige aspect-[5/4]">
+        <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-sand bg-beige aspect-[5/4] shadow-[0_14px_40px_rgba(59,42,32,0.10)]">
           <img
             src={IMAGES.brandStory}
-            alt="Calm Japanese-inspired bedroom with SleptWell pillows"
+            alt="Two SleptWell pillows stacked in a cozy evening bedroom setup"
             className="w-full h-full object-cover"
           />
         </div>

@@ -32,44 +32,45 @@ export function LandingSections() {
   return (
     <>
       {/* 1. Full-Screen Hero */}
-      <section className="relative min-h-[82vh] flex items-center overflow-hidden border-b border-sand">
+      <section className="relative min-h-[90vh] flex items-center overflow-hidden border-b border-sand">
         <img
           src={IMAGES.heroLifestyle}
           alt="Calm Japanese-inspired bedroom with a SleptWell neck-support pillow"
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-r from-cream/95 via-cream/85 to-beige/45"
+          className="absolute inset-0 bg-gradient-to-r from-cream/90 via-cream/70 to-transparent"
           aria-hidden="true"
         />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 w-full">
-          <div className="max-w-xl space-y-6">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-36 w-full">
+          <div className="max-w-xl space-y-7">
             {showCustomersBadge && (
-              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white-warm/90 border border-sand text-xs font-medium text-espresso shadow-xs">
+              <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white-warm/80 backdrop-blur-sm border border-sand/60 text-xs font-medium text-espresso shadow-sm">
+                <span className="w-2 h-2 rounded-full bg-moss animate-pulse" />
                 <span>{BRAND.totalCustomers.toLocaleString("en-IN")}+ sleepers across India</span>
               </div>
             )}
 
-            <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl font-medium text-espresso leading-[1.06]">
+            <h1 className="font-serif text-5xl sm:text-6xl lg:text-[5.5rem] font-medium text-espresso leading-[1.04] tracking-tight">
               {BRAND.tagline}
             </h1>
 
-            <p className="text-base sm:text-lg text-brown font-light leading-relaxed max-w-md">
-              Most pillows sit 12 to 15 cm high, pushing your head forward all night. We make one
+            <p className="text-base sm:text-lg text-brown/90 font-light leading-relaxed max-w-md">
+              Most pillows sit 12–15 cm high, pushing your head forward all night. We make one
               lower, firmer Japanese-style pillow so your neck can finally rest level.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row gap-3 pt-3">
               <Link
                 href="/product"
-                className="min-h-[50px] px-8 rounded-full bg-espresso text-cream text-xs uppercase tracking-[0.14em] font-semibold inline-flex items-center justify-center hover:bg-brown hover:-translate-y-0.5 transition-all duration-250"
+                className="min-h-[52px] px-9 rounded-full bg-espresso text-cream text-xs uppercase tracking-[0.16em] font-semibold inline-flex items-center justify-center hover:bg-brown hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300"
               >
                 Shop the Pillow
               </Link>
               <a
                 href="#why-sleptwell"
-                className="min-h-[50px] px-8 rounded-full border border-espresso text-espresso text-xs uppercase tracking-[0.14em] font-semibold inline-flex items-center justify-center hover:bg-beige transition-colors"
+                className="min-h-[52px] px-9 rounded-full border border-espresso/80 text-espresso text-xs uppercase tracking-[0.16em] font-semibold inline-flex items-center justify-center hover:bg-espresso hover:text-cream transition-all duration-300"
               >
                 Why SleptWell
               </a>
@@ -81,14 +82,14 @@ export function LandingSections() {
       {/* 2. Brand Story */}
       <section
         id="brand-story"
-        className="py-16 lg:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal"
+        className="py-20 lg:py-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
           <div className="lg:col-span-6">
-            <div className="rounded-2xl overflow-hidden border border-sand shadow-[0_10px_30px_rgba(59,42,32,0.08)] bg-beige aspect-[5/4]">
+            <div className="rounded-2xl overflow-hidden border border-sand shadow-[0_14px_40px_rgba(59,42,32,0.10)] bg-beige aspect-[5/4]">
               <img
                 src={IMAGES.brandStory}
-                alt="Quiet Japanese-style bedroom setup with low-profile pillows"
+                alt="Two SleptWell pillows stacked in a cozy evening bedroom"
                 loading="lazy"
                 className="w-full h-full object-cover"
               />
@@ -123,17 +124,33 @@ export function LandingSections() {
         </div>
       </section>
 
+      {/* Lifestyle Image Band */}
+      <section className="relative h-[40vh] sm:h-[50vh] lg:h-[60vh] overflow-hidden reveal">
+        <img
+          src="/3.png"
+          alt="Woman sleeping peacefully on a SleptWell contour pillow in a Japanese-style bedroom"
+          loading="lazy"
+          className="w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-cream/60 via-transparent to-cream/30" aria-hidden="true" />
+        <div className="absolute bottom-6 sm:bottom-10 left-0 right-0 text-center">
+          <p className="text-xs uppercase tracking-[0.2em] text-espresso/80 font-medium">
+            Designed for the way you actually sleep
+          </p>
+        </div>
+      </section>
+
       {/* 3. Featured Product Card + 4. Benefit Icons */}
       <section
         id="why-sleptwell"
-        className="py-16 lg:py-28 bg-beige/70 border-y border-sand reveal"
+        className="py-20 lg:py-32 bg-beige/50 border-y border-sand reveal"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          <div className="rounded-2xl bg-white-warm border border-sand shadow-[0_10px_30px_rgba(59,42,32,0.08)] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-6 rounded-xl overflow-hidden bg-beige border border-sand/60 aspect-[5/4]">
+          <div className="rounded-3xl bg-white-warm border border-sand shadow-[0_16px_48px_rgba(59,42,32,0.10)] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-6 rounded-2xl overflow-hidden bg-beige border border-sand/60 aspect-[5/4] shadow-inner">
               <img
                 src={IMAGES.mainProduct}
-                alt="Side profile of the SleptWell Japanese Neck-Support Pillow showing its dual-height curve"
+                alt="Side profile of the SleptWell Japanese Neck-Support Pillow showing its dual-height curve on warm linen bedding"
                 loading="lazy"
                 className="w-full h-full object-cover"
               />
@@ -193,7 +210,7 @@ export function LandingSections() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
               {
                 title: "Neck alignment",
@@ -214,7 +231,7 @@ export function LandingSections() {
             ].map((benefit) => (
               <div
                 key={benefit.title}
-                className="p-6 rounded-2xl bg-white-warm border border-sand space-y-2.5"
+                className="p-6 rounded-2xl bg-white-warm border border-sand space-y-2.5 hover:shadow-[0_8px_24px_rgba(59,42,32,0.08)] hover:-translate-y-0.5 transition-all duration-300"
               >
                 <span className="w-9 h-9 rounded-full bg-beige border border-sand flex items-center justify-center text-caramel">
                   <CheckIcon className="w-4 h-4" />
@@ -275,37 +292,37 @@ export function LandingSections() {
       )}
 
       {/* 6. Instagram-style Photo Grid */}
-      <section className="py-14 lg:py-20 bg-beige/60 border-t border-sand reveal">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <section className="py-16 lg:py-24 bg-beige/40 border-t border-sand reveal">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
-              <p className="text-xs uppercase tracking-[0.12em] text-caramel font-medium mb-1">
+              <p className="text-xs uppercase tracking-[0.14em] text-caramel font-medium mb-1.5">
                 @sleptwell.in
               </p>
-              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-espresso">
+              <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-espresso">
                 Calm bedrooms, no clutter
               </h2>
             </div>
             <Link
               href="/product#reviews"
-              className="text-xs uppercase tracking-[0.12em] text-espresso hover:text-caramel underline underline-offset-4"
+              className="text-xs uppercase tracking-[0.14em] text-espresso hover:text-caramel underline underline-offset-4 transition-colors"
             >
-              Read sleeper reviews
+              Read sleeper reviews →
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {IMAGES.instagramGrid.map((img) => (
               <Link
                 key={img.id}
                 href="/product"
-                className="rounded-2xl overflow-hidden border border-sand bg-white-warm aspect-square group"
+                className="rounded-2xl overflow-hidden border border-sand/60 bg-white-warm aspect-square group shadow-[0_4px_16px_rgba(59,42,32,0.06)] hover:shadow-[0_8px_28px_rgba(59,42,32,0.12)] transition-shadow duration-300"
               >
                 <img
                   src={img.src}
                   alt={img.alt}
                   loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-500 ease-out"
                 />
               </Link>
             ))}
@@ -314,8 +331,8 @@ export function LandingSections() {
       </section>
 
       {/* 7. Newsletter Signup Banner */}
-      <section className="py-16 lg:py-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center reveal">
-        <div className="rounded-2xl bg-beige border border-sand p-8 sm:p-12 space-y-5">
+      <section className="py-20 lg:py-28 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center reveal">
+        <div className="rounded-3xl bg-beige border border-sand p-8 sm:p-14 space-y-6 shadow-[0_14px_40px_rgba(59,42,32,0.06)]">
           <p className="text-xs uppercase tracking-[0.12em] text-caramel font-medium">
             First Order Welcome
           </p>

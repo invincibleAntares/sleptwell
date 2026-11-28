@@ -110,7 +110,7 @@ export function ProductHero() {
           </div>
 
           <div
-            className="relative flex-1 rounded-2xl overflow-hidden bg-beige border border-sand shadow-[0_10px_30px_rgba(59,42,32,0.08)] aspect-[4/3] sm:aspect-auto sm:h-full cursor-zoom-in select-none"
+            className="relative flex-1 rounded-2xl overflow-hidden bg-beige border border-sand shadow-[0_14px_40px_rgba(59,42,32,0.10)] aspect-[4/3] sm:aspect-auto sm:h-full cursor-zoom-in select-none"
             onClick={() => setLightboxOpen(true)}
             onMouseMove={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();

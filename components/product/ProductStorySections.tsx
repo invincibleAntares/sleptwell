@@ -11,6 +11,7 @@ const SLEEP_POSITIONS = [
     recommended: "Use the 9 cm lower edge",
     tip: "It tucks gently under your neck so your chin stays level instead of dipping toward your chest.",
     image: IMAGES.sleepPositions.back,
+    lifestyle: "/3.png",
   },
   {
     id: "side",
@@ -18,6 +19,7 @@ const SLEEP_POSITIONS = [
     recommended: "Use the 11 cm higher edge",
     tip: "Fills the space between your ear and outer shoulder so your head doesn't tilt down.",
     image: IMAGES.sleepPositions.side,
+    lifestyle: "/7.png",
   },
   {
     id: "combo",
@@ -25,6 +27,7 @@ const SLEEP_POSITIONS = [
     recommended: "Flip between 9 cm & 11 cm",
     tip: "The gentle dip in the middle lets you turn from back to side without waking up to fluff.",
     image: IMAGES.sleepPositions.stomach,
+    lifestyle: "/9.png",
   },
 ] as const;
 
@@ -59,10 +62,10 @@ export function ProductStorySections() {
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           <div className="lg:col-span-6">
-            <div className="rounded-2xl overflow-hidden border border-sand shadow-[0_10px_30px_rgba(59,42,32,0.08)] bg-beige aspect-[5/4]">
+            <div className="rounded-2xl overflow-hidden border border-sand shadow-[0_14px_40px_rgba(59,42,32,0.10)] bg-beige aspect-[5/4]">
               <img
                 src={IMAGES.features.contour}
-                alt="Side silhouette of the SleptWell pillow showing its dual-height wave curve"
+                alt="Studio shot of the SleptWell pillow showing its dual-height wave curve"
                 loading="lazy"
                 className="w-full h-full object-cover"
               />
@@ -200,9 +203,9 @@ export function ProductStorySections() {
                       : "bg-beige/50 border-sand opacity-80 hover:opacity-100"
                   }`}
                 >
-                  <div className="rounded-xl overflow-hidden bg-beige mb-4 aspect-[5/4] border border-sand/60">
+                  <div className="rounded-xl overflow-hidden bg-beige mb-4 aspect-[5/4] border border-sand/60 shadow-[0_4px_16px_rgba(59,42,32,0.06)]">
                     <img
-                      src={pos.image}
+                      src={pos.lifestyle}
                       alt={pos.label}
                       loading="lazy"
                       className="w-full h-full object-cover"
@@ -222,6 +225,23 @@ export function ProductStorySections() {
 
       {/* Specs, Box Contents & Moved Detail Cards */}
       <section className="py-14 lg:py-20 bg-beige/60 border-y border-sand reveal">
+
+        {/* Full-Width Lifestyle Break */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+          <div className="relative rounded-3xl overflow-hidden aspect-[21/9] shadow-[0_14px_40px_rgba(59,42,32,0.10)]">
+            <img
+              src="/7.png"
+              alt="Woman sleeping peacefully on her side with a SleptWell pillow"
+              loading="lazy"
+              className="w-full h-full object-cover object-top"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-espresso/40 via-transparent to-transparent" aria-hidden="true" />
+            <div className="absolute bottom-6 sm:bottom-8 left-6 sm:left-10">
+              <p className="text-xs uppercase tracking-[0.16em] text-cream/80 font-medium mb-1">Side Sleeper Favourite</p>
+              <p className="font-serif text-2xl sm:text-3xl text-cream font-medium">The 11 cm edge bridges your shoulder gap.</p>
+            </div>
+          </div>
+        </div>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
