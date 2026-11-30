@@ -20,17 +20,18 @@ interface OrderSummary {
 function OrderSuccessContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId") || "";
+  const token = searchParams.get("token") || "";
   const [order, setOrder] = useState<OrderSummary | null>(null);
 
   useEffect(() => {
-    if (!orderId) return;
-    fetch(`/api/orders/${encodeURIComponent(orderId)}`)
+    if (!orderId || !token) return;
+    fetch(`/api/orders/${encodeURIComponent(orderId)}?token=${encodeURIComponent(token)}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data) setOrder(data);
       })
       .catch(() => {});
-  }, [orderId]);
+  }, [orderId, token]);
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-16 lg:py-24 space-y-8">
@@ -81,9 +82,9 @@ function OrderSuccessContent() {
         </div>
 
         <div className="flex flex-wrap justify-center gap-3 pt-4">
-          {orderId && (
+          {orderId && token && (
             <a
-              href={`/api/orders/${encodeURIComponent(orderId)}/invoice`}
+              href={`/api/orders/${encodeURIComponent(orderId)}/invoice?token=${encodeURIComponent(token)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="min-h-[44px] px-6 rounded-full border border-espresso text-espresso text-xs uppercase tracking-[0.12em] font-semibold inline-flex items-center hover:bg-beige"

@@ -46,6 +46,7 @@ export interface OrderRecord {
   totalPaise: number;
   address: OrderAddress;
   trackingStage: TrackingStage;
+  trackingUrl?: string | null;
   estimatedDelivery: string;
   postPaymentDone: boolean;
   createdAt: string;
@@ -62,62 +63,31 @@ export interface PaymentLogEntry {
   timestamp: string;
 }
 
+export interface AdminRecord {
+  email: string;
+  passwordHash: string;
+  createdAt: string;
+}
+
 interface LocalDbSchema {
   orders: OrderRecord[];
   webhookEvents: { eventId: string; eventType: string; processedAt: string }[];
   paymentsLog: PaymentLogEntry[];
   reviews: CustomerReview[];
   helpfulVotes: Record<string, string[]>;
+  admins?: AdminRecord[];
 }
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DB_FILE = path.join(DATA_DIR, "sleptwell-db.json");
 
 const INITIAL_LOCAL_DB: LocalDbSchema = {
-  orders: [
-    {
-      orderId: "SW-10421",
-      razorpayOrderId: "order_demo_10421",
-      razorpayPaymentId: "pay_demo_10421",
-      status: "PAID",
-      paymentMethod: "online",
-      items: [
-        {
-          id: PRODUCT.id,
-          name: PRODUCT.name,
-          variant: PRODUCT.variantLabel,
-          quantity: 1,
-          unit_price_paise: PRODUCT.price * 100,
-          line_total_paise: PRODUCT.price * 100,
-        },
-      ],
-      subtotalPaise: 149900,
-      discountPaise: 14990,
-      couponCode: "SLEEP10",
-      shippingPaise: 0,
-      codFeePaise: 0,
-      totalPaise: 134910,
-      address: {
-        name: "Ananya Deshmukh",
-        email: "demo@sleptwell.in",
-        phone: "9876543210",
-        addressLine: "14, Koregaon Park Lane 5",
-        pincode: "411001",
-        city: "Pune",
-        state: "Maharashtra",
-      },
-      trackingStage: "Shipped",
-      estimatedDelivery: "3–5 business days",
-      postPaymentDone: true,
-      createdAt: "2026-11-24T09:30:00.000Z",
-      paidAt: "2026-11-24T09:31:00.000Z",
-      updatedAt: "2026-11-25T14:10:00.000Z",
-    },
-  ],
+  orders: [],
   webhookEvents: [],
   paymentsLog: [],
   reviews: [],
   helpfulVotes: {},
+  admins: [],
 };
 
 function readLocalDb(): LocalDbSchema {
@@ -134,6 +104,7 @@ function readLocalDb(): LocalDbSchema {
       paymentsLog: Array.isArray(parsed.paymentsLog) ? parsed.paymentsLog : [],
       reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
       helpfulVotes: parsed.helpfulVotes ?? {},
+      admins: Array.isArray(parsed.admins) ? parsed.admins : [],
     };
   } catch {
     return structuredClone(INITIAL_LOCAL_DB);
@@ -176,6 +147,7 @@ function mapNeonOrderRow(row: Record<string, unknown>): OrderRecord {
     totalPaise: Number(row.total),
     address: addr,
     trackingStage: (row.tracking_stage as TrackingStage) || "Placed",
+    trackingUrl: row.tracking_url ? String(row.tracking_url) : null,
     estimatedDelivery: String(row.estimated_delivery || "1–3 business days"),
     postPaymentDone: Boolean(row.post_payment_done),
     createdAt: new Date(String(row.created_at)).toISOString(),
@@ -696,4 +668,120 @@ export async function recordHelpfulVote(reviewId: string, voterToken: string): P
   if (rev) rev.helpfulCount += 1;
   writeLocalDb(db);
   return true;
+}
+
+export async function listAllOrders(): Promise<OrderRecord[]> {
+  if (hasNeonDatabase()) {
+    await ensureNeonSchema();
+    const rows = await neonQuery(`SELECT * FROM orders ORDER BY created_at DESC LIMIT 200`);
+    return rows.map(mapNeonOrderRow);
+  }
+  const db = readLocalDb();
+  return [...db.orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function updateOrderFulfillment({
+  orderId,
+  trackingStage,
+  trackingUrl,
+  status,
+}: {
+  orderId: string;
+  trackingStage?: TrackingStage;
+  trackingUrl?: string | null;
+  status?: OrderStatus;
+}): Promise<OrderRecord | null> {
+  const existing = await getOrderById(orderId);
+  if (!existing) return null;
+
+  const now = new Date().toISOString();
+  const nextStage = trackingStage ?? existing.trackingStage;
+  const nextUrl = trackingUrl !== undefined ? trackingUrl : existing.trackingUrl ?? null;
+  const nextStatus = status ?? existing.status;
+  const paidAt =
+    nextStatus === "PAID" && !existing.paidAt ? now : existing.paidAt ?? null;
+
+  if (hasNeonDatabase()) {
+    await ensureNeonSchema();
+    const rows = await neonQuery(
+      `UPDATE orders
+       SET tracking_stage = $1, tracking_url = $2, status = $3, paid_at = $4, updated_at = $5
+       WHERE UPPER(id) = UPPER($6)
+       RETURNING *`,
+      [nextStage, nextUrl, nextStatus, paidAt, now, existing.orderId]
+    );
+    if (nextStatus !== existing.status) {
+      await neonQuery(
+        `INSERT INTO payments_log (order_id, from_status, to_status, source, note, timestamp)
+         VALUES ($1, $2, $3, 'admin', $4, $5)`,
+        [existing.orderId, existing.status, nextStatus, `stage:${nextStage}`, now]
+      );
+    }
+    return rows[0] ? mapNeonOrderRow(rows[0]) : null;
+  }
+
+  const db = readLocalDb();
+  const order = db.orders.find((o) => o.orderId.toUpperCase() === orderId.toUpperCase());
+  if (!order) return null;
+  const prevStatus = order.status;
+  order.trackingStage = nextStage;
+  order.trackingUrl = nextUrl;
+  order.status = nextStatus;
+  order.paidAt = paidAt;
+  order.updatedAt = now;
+  if (prevStatus !== nextStatus) {
+    db.paymentsLog.push({
+      orderId: order.orderId,
+      fromStatus: prevStatus,
+      toStatus: nextStatus,
+      source: "admin",
+      note: `stage:${nextStage}`,
+      timestamp: now,
+    });
+  }
+  writeLocalDb(db);
+  return order;
+}
+
+export async function getAdminByEmail(email: string): Promise<AdminRecord | null> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (hasNeonDatabase()) {
+    await ensureNeonSchema();
+    const rows = await neonQuery(`SELECT * FROM admins WHERE LOWER(email) = $1 LIMIT 1`, [
+      cleanEmail,
+    ]);
+    if (!rows[0]) return null;
+    return {
+      email: String(rows[0].email),
+      passwordHash: String(rows[0].password_hash),
+      createdAt: new Date(String(rows[0].created_at)).toISOString(),
+    };
+  }
+  const db = readLocalDb();
+  return (db.admins ?? []).find((a) => a.email.toLowerCase() === cleanEmail) ?? null;
+}
+
+export async function upsertAdminUser(email: string, passwordHash: string): Promise<void> {
+  const cleanEmail = email.trim().toLowerCase();
+  const now = new Date().toISOString();
+  if (hasNeonDatabase()) {
+    await ensureNeonSchema();
+    await neonQuery(
+      `INSERT INTO admins (email, password_hash, created_at)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash`,
+      [cleanEmail, passwordHash, now]
+    );
+    return;
+  }
+  const db = readLocalDb();
+  const admins = db.admins ?? [];
+  const existing = admins.find((a) => a.email.toLowerCase() === cleanEmail);
+  if (existing) {
+    existing.passwordHash = passwordHash;
+  } else {
+    admins.push({ email: cleanEmail, passwordHash, createdAt: now });
+  }
+  db.admins = admins;
+  writeLocalDb(db);
 }

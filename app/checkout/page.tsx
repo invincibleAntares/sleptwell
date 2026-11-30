@@ -28,13 +28,20 @@ function loadRazorpayScript(): Promise<boolean> {
   });
 }
 
+const STORAGE_DRAFT_KEY = "sleptwell_checkout_draft";
+
 export default function CheckoutPage() {
   const router = useRouter();
   const { cart, couponCode, applyCoupon, removeCoupon, clearCart, showToast } = useStore();
 
   const [buyNowItems, setBuyNowItems] = useState<CartItem[] | null>(null);
   const [couponInput, setCouponInput] = useState("");
+  const [couponMessage, setCouponMessage] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"online" | "cod">(
+    BRAND.onlinePaymentEnabled ? "online" : "cod"
+  );
   const [idempotencyKey, setIdempotencyKey] = useState("");
+  const [draftLoaded, setDraftLoaded] = useState(false);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -43,6 +50,7 @@ export default function CheckoutPage() {
   const [pincode, setPincode] = useState("");
   const [city, setCity] = useState("");
   const [stateName, setStateName] = useState("");
+  const [pincodeLookupStatus, setPincodeLookupStatus] = useState("");
   const [lat, setLat] = useState<number | null>(null);
   const [lng, setLng] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -72,17 +80,96 @@ export default function CheckoutPage() {
             if (Array.isArray(parsed) && parsed.length > 0) setBuyNowItems(parsed);
           }
         }
+        const rawDraft = window.localStorage.getItem(STORAGE_DRAFT_KEY);
+        if (rawDraft) {
+          const d = JSON.parse(rawDraft) as {
+            name?: string;
+            email?: string;
+            phone?: string;
+            addressLine?: string;
+            pincode?: string;
+            city?: string;
+            stateName?: string;
+            lat?: number | null;
+            lng?: number | null;
+          };
+          if (d.name) setName(d.name);
+          if (d.email) setEmail(d.email);
+          if (d.phone) setPhone(d.phone);
+          if (d.addressLine) setAddressLine(d.addressLine);
+          if (d.pincode) setPincode(d.pincode);
+          if (d.city) setCity(d.city);
+          if (d.stateName) setStateName(d.stateName);
+          if (typeof d.lat === "number") setLat(d.lat);
+          if (typeof d.lng === "number") setLng(d.lng);
+        }
       } catch {
         // Ignore
+      } finally {
+        setDraftLoaded(true);
       }
     }, 0);
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    if (!draftLoaded) return;
+    try {
+      window.localStorage.setItem(
+        STORAGE_DRAFT_KEY,
+        JSON.stringify({ name, email, phone, addressLine, pincode, city, stateName, lat, lng })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [draftLoaded, name, email, phone, addressLine, pincode, city, stateName, lat, lng]);
+
+  useEffect(() => {
+    const cleanPin = pincode.trim();
+    if (!/^\d{6}$/.test(cleanPin)) {
+      setPincodeLookupStatus("");
+      return;
+    }
+    let cancelled = false;
+    setPincodeLookupStatus("Checking pincode...");
+    fetch(`https://api.postalpincode.in/pincode/${cleanPin}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data:
+            | {
+                Status?: string;
+                PostOffice?: { District?: string; State?: string }[];
+              }[]
+            | null
+        ) => {
+          if (cancelled || !Array.isArray(data) || !data[0]) return;
+          const entry = data[0];
+          const po = entry.PostOffice?.[0];
+          if (entry.Status === "Success" && po) {
+            if (po.District) setCity((prev) => prev || po.District || "");
+            if (po.State) setStateName((prev) => prev || po.State || "");
+            setPincodeLookupStatus(
+              po.District && po.State ? `${po.District}, ${po.State}` : "Serviceable pincode"
+            );
+          } else {
+            setPincodeLookupStatus("");
+          }
+        }
+      )
+      .catch(() => {
+        if (!cancelled) setPincodeLookupStatus("");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pincode]);
+
   const activeItems = buyNowItems ?? cart;
   const cartSignature = JSON.stringify({
     items: activeItems.map((i) => ({ id: i.id, variant: i.variant, quantity: i.quantity })),
     couponCode,
+    paymentMethod,
   });
 
   useEffect(() => {
@@ -101,7 +188,8 @@ export default function CheckoutPage() {
   const afterDiscount = Math.max(0, subtotal - discountAmount);
   const shippingFee =
     subtotal === 0 ? 0 : subtotal >= BRAND.freeShippingThreshold ? 0 : BRAND.shippingFee;
-  const grandTotal = afterDiscount + shippingFee;
+  const codFee = paymentMethod === "cod" && BRAND.codEnabled ? BRAND.codFee : 0;
+  const grandTotal = afterDiscount + shippingFee + codFee;
 
   const openRazorpayModal = async (orderData: {
     key_id: string;
@@ -141,8 +229,12 @@ export default function CheckoutPage() {
           body: JSON.stringify({ orderId: orderData.our_order_id, ...response }),
         });
         if (verifyRes.ok) {
+          const verifyData = (await verifyRes.json()) as { order_token?: string };
           if (!buyNowItems) clearCart();
-          router.push(`/order-success?orderId=${encodeURIComponent(orderData.our_order_id)}`);
+          const tokenParam = verifyData.order_token
+            ? `&token=${encodeURIComponent(verifyData.order_token)}`
+            : "";
+          router.push(`/order-success?orderId=${encodeURIComponent(orderData.our_order_id)}${tokenParam}`);
         } else {
           router.push(`/order-failed?orderId=${encodeURIComponent(orderData.our_order_id)}`);
         }
@@ -193,6 +285,7 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           items: activeItems.map((i) => ({ id: i.id, variant: i.variant, quantity: i.quantity })),
           couponCode,
+          paymentMethod,
           idempotencyKey: idempotencyKey || undefined,
           address: {
             name,
@@ -210,6 +303,20 @@ export default function CheckoutPage() {
       if (!res.ok) {
         setError(data.error || "Something went wrong creating your order.");
         setSubmitting(false);
+        return;
+      }
+
+      if (data.mode === "cod") {
+        try {
+          window.localStorage.removeItem(STORAGE_DRAFT_KEY);
+        } catch {
+          // Ignore
+        }
+        if (!buyNowItems) clearCart();
+        const tokenParam = data.order_token
+          ? `&token=${encodeURIComponent(data.order_token)}`
+          : "";
+        router.push(`/order-success?orderId=${encodeURIComponent(data.our_order_id)}${tokenParam}`);
         return;
       }
 
@@ -238,8 +345,12 @@ export default function CheckoutPage() {
       }),
     });
     if (outcome === "success" && res.ok) {
+      const verifyData = (await res.json()) as { order_token?: string };
       if (!buyNowItems) clearCart();
-      router.push(`/order-success?orderId=${encodeURIComponent(simModalOrder.our_order_id)}`);
+      const tokenParam = verifyData.order_token
+        ? `&token=${encodeURIComponent(verifyData.order_token)}`
+        : "";
+      router.push(`/order-success?orderId=${encodeURIComponent(simModalOrder.our_order_id)}${tokenParam}`);
     } else {
       router.push(`/order-failed?orderId=${encodeURIComponent(simModalOrder.our_order_id)}`);
     }
@@ -340,6 +451,9 @@ export default function CheckoutPage() {
                   className="min-h-[44px] px-4 rounded-full border border-sand bg-cream text-sm text-espresso focus:border-caramel focus:outline-none"
                 />
               </div>
+              {pincodeLookupStatus && (
+                <p className="text-[11px] text-moss px-1">{pincodeLookupStatus}</p>
+              )}
 
               <LocationPicker
                 lat={lat}
@@ -359,12 +473,41 @@ export default function CheckoutPage() {
 
             <div className="p-6 rounded-2xl bg-white-warm border border-sand space-y-3">
               <h2 className="font-serif text-2xl text-espresso">Payment Method</h2>
-              <div className="flex items-center justify-between p-4 rounded-xl border border-sand bg-cream">
-                <span className="text-sm font-medium text-espresso">
-                  Pay online (UPI / Card / Netbanking)
-                </span>
-                <span className="text-xs text-moss font-medium">Instant &amp; Secure</span>
-              </div>
+
+              {/* Online Razorpay option is kept intact and hidden while COD-only mode is active */}
+              {BRAND.onlinePaymentEnabled && (
+                <label className="flex items-center justify-between p-4 rounded-xl border border-sand bg-cream cursor-pointer">
+                  <span className="flex items-center gap-3 text-sm font-medium text-espresso">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      checked={paymentMethod === "online"}
+                      onChange={() => setPaymentMethod("online")}
+                      className="accent-espresso"
+                    />
+                    Pay online (UPI / Card / Netbanking)
+                  </span>
+                  <span className="text-xs text-moss font-medium">Instant &amp; Secure</span>
+                </label>
+              )}
+
+              {BRAND.codEnabled && (
+                <label className="flex items-center justify-between p-4 rounded-xl border border-caramel/60 bg-cream cursor-pointer">
+                  <span className="flex items-center gap-3 text-sm font-medium text-espresso">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      checked={paymentMethod === "cod"}
+                      onChange={() => setPaymentMethod("cod")}
+                      className="accent-espresso"
+                    />
+                    Cash on Delivery (COD)
+                  </span>
+                  <span className="text-xs text-moss font-medium">
+                    {BRAND.codFee > 0 ? `+${formatINR(BRAND.codFee)} COD fee` : "Pay on Delivery"}
+                  </span>
+                </label>
+              )}
             </div>
 
             {error && (
@@ -388,13 +531,17 @@ export default function CheckoutPage() {
               className="w-full min-h-[52px] rounded-full bg-espresso text-cream text-xs uppercase tracking-[0.14em] font-semibold hover:bg-brown transition-colors disabled:opacity-60 cursor-pointer"
             >
               {submitting
-                ? "Opening Checkout..."
+                ? "Confirming Order..."
+                : paymentMethod === "cod"
+                ? `Place COD Order · ${formatINR(grandTotal)}`
                 : `Pay ${formatINR(grandTotal)} Securely`}
             </button>
 
             <div className="text-center space-y-2 pt-1">
               <p className="text-xs text-brown">
-                Secure payments by <strong>Razorpay</strong> · UPI · Visa · Mastercard · RuPay
+                {paymentMethod === "cod"
+                  ? "Cash on Delivery · Ships within 24 hours · 30-night sleep trial"
+                  : "Secure payments by Razorpay · UPI · Visa · Mastercard · RuPay"}
               </p>
               <p className="text-[11px] text-brown/80 flex flex-wrap justify-center gap-3">
                 <Link href="/refund-policy" className="underline hover:text-espresso">
@@ -435,11 +582,18 @@ export default function CheckoutPage() {
               ))}
             </div>
 
-            <div className="pt-3 border-t border-sand">
+            <div className="pt-3 border-t border-sand space-y-2">
               {couponCode ? (
                 <div className="flex items-center justify-between text-xs text-moss">
                   <span>{couponCode} applied (10% off)</span>
-                  <button type="button" onClick={removeCoupon} className="underline cursor-pointer">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      removeCoupon();
+                      setCouponMessage("");
+                    }}
+                    className="underline cursor-pointer"
+                  >
                     Remove
                   </button>
                 </div>
@@ -448,18 +602,28 @@ export default function CheckoutPage() {
                   <input
                     type="text"
                     value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value)}
+                    onChange={(e) => {
+                      setCouponInput(e.target.value);
+                      setCouponMessage("");
+                    }}
                     placeholder="Coupon code (SLEEP10)"
                     className="flex-1 min-h-[40px] px-3.5 rounded-full border border-sand bg-cream text-xs text-espresso focus:outline-none"
                   />
                   <button
                     type="button"
-                    onClick={() => applyCoupon(couponInput)}
+                    onClick={() => {
+                      const res = applyCoupon(couponInput);
+                      setCouponMessage(res.message);
+                      if (res.ok) setCouponInput("");
+                    }}
                     className="min-h-[40px] px-4 rounded-full border border-espresso text-xs font-medium text-espresso hover:bg-beige cursor-pointer"
                   >
                     Apply
                   </button>
                 </div>
+              )}
+              {couponMessage && !couponCode && (
+                <p className="text-xs text-clay px-1">{couponMessage}</p>
               )}
             </div>
 
@@ -478,6 +642,12 @@ export default function CheckoutPage() {
                 <span>Shipping</span>
                 <span>{shippingFee === 0 ? "Free" : formatINR(shippingFee)}</span>
               </div>
+              {codFee > 0 && (
+                <div className="flex justify-between text-brown">
+                  <span>COD Handling Fee</span>
+                  <span>{formatINR(codFee)}</span>
+                </div>
+              )}
               <div className="flex justify-between pt-2 border-t border-sand font-semibold text-base text-espresso">
                 <span>Total</span>
                 <span>{formatINR(grandTotal)}</span>

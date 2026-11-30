@@ -10,8 +10,10 @@ export const BRAND = {
   currency: "₹",
   freeShippingThreshold: 999,
   shippingFee: 79,
-  codEnabled: false,
-  codFee: 0,
+  codEnabled: true,
+  codFee: Number(process.env.NEXT_PUBLIC_COD_FEE ?? 0) || 0,
+  // Set to true once Razorpay live keys are attached to show Online Payment on checkout
+  onlinePaymentEnabled: false,
   couponCode: "SLEEP10",
   couponDiscountRate: 0.1, // 10% off subtotal
   // Update totalCustomers with your real customer count. Hidden automatically if < 50.
@@ -27,8 +29,8 @@ export const BRAND = {
 } as const;
 
 export const BUSINESS_INFO = {
-  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "care@sleptwell.store",
-  ownerEmail: process.env.NEXT_PUBLIC_OWNER_EMAIL || "orders@sleptwell.store",
+  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "",
+  ownerEmail: process.env.NEXT_PUBLIC_OWNER_EMAIL || "",
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919999999999",
   whatsappDisplay: process.env.NEXT_PUBLIC_WHATSAPP_DISPLAY || "+91 99999 99999",
   businessHours: "Mon – Sat, 10:00 AM – 6:30 PM IST",
@@ -170,7 +172,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Returns",
     question: "How does the 30-night sleep trial work?",
     answer:
-      "Give your neck at least a week or two to adjust. If you're still not sleeping comfortably within 30 nights of delivery, email care@sleptwell.in and we'll arrange a pickup and full refund.",
+      "Give your neck at least a week or two to adjust. If you're still not sleeping comfortably within 30 nights of delivery, reach out via our Contact page with your Order ID and we'll arrange a pickup and full refund.",
   },
   {
     category: "Returns",
@@ -182,7 +184,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Payments",
     question: "What payment methods do you accept?",
     answer:
-      "We accept UPI, Visa, Mastercard, RuPay, netbanking, and wallets securely via Razorpay.",
+      "We currently accept Cash on Delivery (COD) across serviceable Indian pincodes—pay conveniently at your doorstep when your pillow arrives.",
   },
   {
     category: "Payments",

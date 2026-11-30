@@ -1,4 +1,5 @@
 import { BUSINESS_INFO, formatINR } from "@/lib/config";
+import { createOrderAccessToken } from "@/lib/server/adminAuth";
 import type { OrderRecord } from "@/lib/server/db";
 
 async function sendEmail({
@@ -60,7 +61,7 @@ export async function sendOrderConfirmationEmail(order: OrderRecord) {
         ${discountInr > 0 ? `<p style="font-family: sans-serif; font-size: 13px; color: #4F6248; margin: 4px 0;">Coupon (${order.couponCode}): -${formatINR(discountInr)}</p>` : ""}
         <p style="font-family: sans-serif; font-size: 13px; color: #7A5A3E; margin: 4px 0;">Shipping: ${shippingInr === 0 ? "Free" : formatINR(shippingInr)}</p>
         <p style="font-family: sans-serif; font-size: 15px; margin: 8px 0 0; padding-top: 8px; border-top: 1px solid #E4D5BE;">
-          Total Paid: <strong>${formatINR(totalInr)}</strong>
+          ${order.paymentMethod === "cod" ? "Amount Due on Delivery (COD)" : "Total Paid"}: <strong>${formatINR(totalInr)}</strong>
         </p>
       </div>
       <div style="font-family: sans-serif; font-size: 13px; color: #3B2A20; line-height: 1.6; margin-bottom: 16px;">
@@ -79,7 +80,7 @@ export async function sendOrderConfirmationEmail(order: OrderRecord) {
       </p>
       <p style="font-family: sans-serif; font-size: 13px;">
         <a href="${baseUrl}/track-order" style="background: #3B2A20; color: #FAF6F0; padding: 10px 20px; border-radius: 999px; text-decoration: none; display: inline-block; margin-right: 8px;">Track Order</a>
-        <a href="${baseUrl}/api/orders/${encodeURIComponent(order.orderId)}/invoice" style="color: #3B2A20; text-decoration: underline;">Download Invoice</a>
+        <a href="${baseUrl}/api/orders/${encodeURIComponent(order.orderId)}/invoice?token=${encodeURIComponent(createOrderAccessToken(order.orderId))}" style="color: #3B2A20; text-decoration: underline;">Download Invoice</a>
       </p>
     </div>
   `;
@@ -91,9 +92,45 @@ export async function sendOrderConfirmationEmail(order: OrderRecord) {
   });
 
   const ownerTo = process.env.STORE_OWNER_EMAIL || BUSINESS_INFO.ownerEmail;
+  if (ownerTo) {
+    await sendEmail({
+      to: ownerTo,
+      subject: `[New Order] ${order.orderId} — ${formatINR(totalInr)} (${order.paymentMethod === "cod" ? "COD" : "Online"})`,
+      html,
+    });
+  }
+}
+
+export async function sendOrderStatusEmail(order: OrderRecord) {
+  const baseUrl = process.env.BASE_URL || process.env.NEXT_PUBLIC_SITE_URL || BUSINESS_INFO.siteUrl;
+  const trackBtn = order.trackingUrl
+    ? `<a href="${order.trackingUrl}" style="background: #3B2A20; color: #FAF6F0; padding: 10px 20px; border-radius: 999px; text-decoration: none; display: inline-block; margin-right: 8px;">Track Courier</a>`
+    : "";
+
+  const html = `
+    <div style="font-family: Georgia, serif; color: #3B2A20; background: #FAF6F0; padding: 32px; max-width: 600px; border-radius: 16px;">
+      <p style="font-family: sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: #A67B5B; margin: 0 0 8px;">Order Update</p>
+      <h1 style="margin: 0 0 8px; font-size: 24px;">Your order is now: ${order.trackingStage}</h1>
+      <p style="font-family: sans-serif; font-size: 14px; color: #7A5A3E; margin: 0 0 16px;">
+        Order ID: <strong style="color: #3B2A20;">${order.orderId}</strong>
+      </p>
+      <p style="font-family: sans-serif; font-size: 14px; color: #3B2A20; line-height: 1.6;">
+        Hi ${order.address.name.split(" ")[0]}, your SleptWell pillow status has been updated to <strong>${order.trackingStage}</strong>.
+        Estimated delivery: <strong>${order.estimatedDelivery}</strong>.
+      </p>
+      <div style="font-family: sans-serif; font-size: 13px; color: #7A5A3E; margin: 16px 0;">
+        Delivering to: ${order.address.addressLine}, ${order.address.city}, ${order.address.state} - ${order.address.pincode}
+      </div>
+      <p style="font-family: sans-serif; font-size: 13px; margin-top: 20px;">
+        ${trackBtn}
+        <a href="${baseUrl}/track-order" style="border: 1px solid #3B2A20; color: #3B2A20; padding: 10px 20px; border-radius: 999px; text-decoration: none; display: inline-block;">View Order Status</a>
+      </p>
+    </div>
+  `;
+
   await sendEmail({
-    to: ownerTo,
-    subject: `[New Order] ${order.orderId} — ${formatINR(totalInr)}`,
+    to: order.address.email,
+    subject: `Order ${order.orderId} update: ${order.trackingStage}`,
     html,
   });
 }

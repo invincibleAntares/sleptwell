@@ -1,14 +1,9 @@
 import { NextResponse } from "next/server";
+import { isAdminAuthorized } from "@/lib/server/adminAuth";
 import { listReviews, updateReviewModeration } from "@/lib/server/db";
 
-function isAuthorized(req: Request): boolean {
-  const expected = process.env.ADMIN_PASSWORD || "change_me";
-  const provided = req.headers.get("x-admin-password") || "";
-  return provided === expected;
-}
-
 export async function GET(req: Request) {
-  if (!isAuthorized(req)) {
+  if (!isAdminAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const reviews = await listReviews();
@@ -16,7 +11,7 @@ export async function GET(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  if (!isAuthorized(req)) {
+  if (!isAdminAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

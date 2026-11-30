@@ -1,7 +1,17 @@
 import { NextResponse } from "next/server";
+import { createOrderAccessToken } from "@/lib/server/adminAuth";
 import { getOrderById } from "@/lib/server/db";
+import { checkRateLimit, getClientIp } from "@/lib/server/rateLimit";
 
 export async function GET(req: Request) {
+  const ip = getClientIp(req);
+  if (!checkRateLimit(`track-order:${ip}`, 20, 60_000)) {
+    return NextResponse.json(
+      { error: "Too many tracking requests. Please wait a minute." },
+      { status: 429 }
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const orderId = (searchParams.get("orderId") || "").trim().toUpperCase();
   const contact = (searchParams.get("contact") || "").trim().toLowerCase();
@@ -34,11 +44,13 @@ export async function GET(req: Request) {
     orderId: order.orderId,
     status: order.status,
     trackingStage: order.trackingStage,
+    trackingUrl: order.trackingUrl ?? null,
     estimatedDelivery: order.estimatedDelivery,
     city: order.address.city,
     state: order.address.state,
     items: order.items,
     total: Math.round(order.totalPaise / 100),
     createdAt: order.createdAt,
+    orderToken: createOrderAccessToken(order.orderId),
   });
 }

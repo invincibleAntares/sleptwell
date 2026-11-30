@@ -1,23 +1,48 @@
 import { NextResponse } from "next/server";
 import { BUSINESS_INFO, formatINR } from "@/lib/config";
+import { isAdminAuthorized, verifyOrderAccessToken } from "@/lib/server/adminAuth";
 import { getOrderById } from "@/lib/server/db";
 
+function escapeHtml(val: string | number | null | undefined): string {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export async function GET(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
+  const { searchParams } = new URL(req.url);
+  const token = searchParams.get("token");
+  const contact = (searchParams.get("contact") || "").trim().toLowerCase();
+
   const order = await getOrderById(id);
 
   if (!order) {
     return new NextResponse("Order not found", { status: 404 });
   }
 
+  const hasAdmin = isAdminAuthorized(req);
+  const hasToken = verifyOrderAccessToken(order.orderId, token);
+  const hasContact =
+    Boolean(contact) &&
+    (order.address.email.toLowerCase() === contact ||
+      order.address.phone === contact.replace(/\D/g, ""));
+
+  if (!hasAdmin && !hasToken && !hasContact) {
+    return new NextResponse("Unauthorized", { status: 401 });
+  }
+
   const rows = order.items
     .map(
       (i) => `
       <tr>
-        <td style="padding:10px;border-bottom:1px solid #E4D5BE;">${i.name}<br><small style="color:#7A5A3E;">${i.variant}</small></td>
+        <td style="padding:10px;border-bottom:1px solid #E4D5BE;">${escapeHtml(i.name)}<br><small style="color:#7A5A3E;">${escapeHtml(i.variant)}</small></td>
         <td style="padding:10px;border-bottom:1px solid #E4D5BE;text-align:center;">${i.quantity}</td>
         <td style="padding:10px;border-bottom:1px solid #E4D5BE;text-align:right;">${formatINR(Math.round(i.unit_price_paise / 100))}</td>
         <td style="padding:10px;border-bottom:1px solid #E4D5BE;text-align:right;">${formatINR(Math.round(i.line_total_paise / 100))}</td>
@@ -41,7 +66,7 @@ export async function GET(
     <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #E4D5BE;padding-bottom:20px;">
       <div>
         <h1 style="font-family:Georgia,serif;margin:0;font-size:28px;">SleptWell</h1>
-        <p style="margin:4px 0 0;font-size:12px;color:#7A5A3E;">${BUSINESS_INFO.supportEmail} · ${BUSINESS_INFO.countryOfOrigin}</p>
+        <p style="margin:4px 0 0;font-size:12px;color:#7A5A3E;">${BUSINESS_INFO.supportEmail ? `${BUSINESS_INFO.supportEmail} · ` : ""}${BUSINESS_INFO.countryOfOrigin}</p>
       </div>
       <div style="text-align:right;font-size:13px;">
         <strong>TAX INVOICE</strong><br>
@@ -53,8 +78,8 @@ export async function GET(
 
     <div style="margin:20px 0;font-size:13px;">
       <strong>Billed &amp; Shipped To:</strong><br>
-      ${order.address.name} · ${order.address.phone}<br>
-      ${order.address.addressLine}, ${order.address.city}, ${order.address.state} - ${order.address.pincode}
+      ${escapeHtml(order.address.name)} · ${escapeHtml(order.address.phone)}<br>
+      ${escapeHtml(order.address.addressLine)}, ${escapeHtml(order.address.city)}, ${escapeHtml(order.address.state)} - ${escapeHtml(order.address.pincode)}
     </div>
 
     <table style="width:100%;border-collapse:collapse;font-size:14px;">

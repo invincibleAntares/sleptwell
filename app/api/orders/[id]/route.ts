@@ -1,11 +1,19 @@
 import { NextResponse } from "next/server";
+import { isAdminAuthorized, verifyOrderAccessToken } from "@/lib/server/adminAuth";
 import { getOrderById } from "@/lib/server/db";
 
 export async function GET(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
+  const { searchParams } = new URL(req.url);
+  const token = searchParams.get("token");
+
+  if (!isAdminAuthorized(req) && !verifyOrderAccessToken(id, token)) {
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+
   const order = await getOrderById(id);
 
   if (!order) {
@@ -29,6 +37,7 @@ export async function GET(
     paymentMethod: order.paymentMethod,
     status: order.status,
     trackingStage: order.trackingStage,
+    trackingUrl: order.trackingUrl ?? null,
     estimatedDelivery: order.estimatedDelivery,
     city: order.address.city,
     state: order.address.state,

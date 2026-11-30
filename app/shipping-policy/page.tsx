@@ -47,7 +47,8 @@ export default function ShippingPolicyPage() {
         <h2 className="font-serif text-2xl text-espresso">3. Shipping Charges</h2>
         <p>
           Standard shipping is <strong>free on all orders over ₹999</strong>. For orders under
-          ₹999, a flat ₹79 shipping fee applies.
+          ₹999, a flat ₹79 shipping fee applies. Cash on Delivery (COD) is available with no extra
+          handling fee right now.
         </p>
       </section>
 
@@ -73,12 +74,10 @@ export default function ShippingPolicyPage() {
       <section id="damaged" className="space-y-2 scroll-mt-28">
         <h2 className="font-serif text-2xl text-espresso">6. Damaged or Lost Parcels</h2>
         <p>
-          If your parcel arrives torn, wet, or visibly damaged, please take a quick photo and email{" "}
-          <a
-            href={`mailto:${BUSINESS_INFO.supportEmail}`}
-            className="underline text-espresso hover:text-caramel"
-          >
-            {BUSINESS_INFO.supportEmail}
+          If your parcel arrives torn, wet, or visibly damaged, please take a quick photo and reach
+          out via our{" "}
+          <a href="/contact" className="underline text-espresso hover:text-caramel">
+            Contact page
           </a>{" "}
           within 48 hours of delivery. We&apos;ll send a replacement right away at no cost.
         </p>

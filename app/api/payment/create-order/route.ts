@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
+import { createOrderAccessToken } from "@/lib/server/adminAuth";
 import { calculateOrderInPaise } from "@/lib/server/catalog";
 import {
   createOrderRecord,
@@ -9,6 +10,7 @@ import {
   type OrderRecord,
 } from "@/lib/server/db";
 import { getAppOptions, getRazorpayConfig } from "@/lib/server/env";
+import { runPostPaymentOnce } from "@/lib/server/postPayment";
 import { checkRateLimit, getClientIp } from "@/lib/server/rateLimit";
 
 function validateAddress(addr: Partial<OrderAddress>): string | null {
@@ -44,6 +46,7 @@ export async function POST(req: Request) {
   let body: {
     items?: { id: string; variant?: string; quantity: number }[];
     couponCode?: string | null;
+    paymentMethod?: "online" | "cod";
     idempotencyKey?: string | null;
     address?: Partial<OrderAddress>;
   };
@@ -59,10 +62,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: addressError }, { status: 400 });
   }
 
-  const { isProd } = getAppOptions();
+  const { codEnabled, codFeeInr, isProd } = getAppOptions();
+  const paymentMethod: "online" | "cod" =
+    body.paymentMethod === "online" ? "online" : codEnabled ? "cod" : "online";
+
+  if (paymentMethod === "cod" && !codEnabled) {
+    return NextResponse.json({ error: "Cash on Delivery is currently disabled." }, { status: 400 });
+  }
+
   const { keyId, keySecret, hasValidKeys } = getRazorpayConfig();
 
-  if (isProd && !hasValidKeys) {
+  if (paymentMethod === "online" && isProd && !hasValidKeys) {
     return NextResponse.json(
       { error: "Payment gateway is not configured for production." },
       { status: 500 }
@@ -75,6 +85,16 @@ export async function POST(req: Request) {
   if (rawIdemKey) {
     const existing = await getOrderByIdempotencyKey(rawIdemKey);
     if (existing) {
+      if (existing.status === "PENDING_COD") {
+        return NextResponse.json({
+          mode: "cod",
+          our_order_id: existing.orderId,
+          order_token: createOrderAccessToken(existing.orderId),
+          amount: existing.totalPaise,
+          currency: "INR",
+          idempotentReuse: true,
+        });
+      }
       if (existing.status === "PAID") {
         return NextResponse.json(
           { error: "This order has already been paid.", alreadyPaid: true, our_order_id: existing.orderId },
@@ -106,9 +126,9 @@ export async function POST(req: Request) {
     totals = calculateOrderInPaise({
       items: body.items ?? [],
       couponCode: body.couponCode,
-      paymentMethod: "online",
-      codEnabled: false,
-      codFeeInr: 0,
+      paymentMethod,
+      codEnabled,
+      codFeeInr,
     });
   } catch (err) {
     return NextResponse.json(
@@ -138,6 +158,39 @@ export async function POST(req: Request) {
     state: body.address!.state!.trim(),
     ...(validLat !== null && validLng !== null ? { lat: validLat, lng: validLng } : {}),
   };
+
+  // COD Flow (idempotent + atomic post-payment confirmation email)
+  if (paymentMethod === "cod") {
+    const codOrder: OrderRecord = {
+      orderId: ourOrderId,
+      idempotencyKey: rawIdemKey,
+      status: "PENDING_COD",
+      paymentMethod: "cod",
+      items: totals.items,
+      subtotalPaise: totals.subtotalPaise,
+      discountPaise: totals.discountPaise,
+      couponCode: totals.couponCode,
+      shippingPaise: totals.shippingPaise,
+      codFeePaise: totals.codFeePaise,
+      totalPaise: totals.totalPaise,
+      address: cleanAddress,
+      trackingStage: "Placed",
+      estimatedDelivery: "1–3 business days",
+      postPaymentDone: false,
+      createdAt: now,
+      updatedAt: now,
+    };
+    await createOrderRecord(codOrder);
+    await runPostPaymentOnce(codOrder);
+
+    return NextResponse.json({
+      mode: "cod",
+      our_order_id: ourOrderId,
+      order_token: createOrderAccessToken(ourOrderId),
+      amount: totals.totalPaise,
+      currency: "INR",
+    });
+  }
 
   // Online Razorpay Flow: Save CREATED first
   const pendingOrder: OrderRecord = {

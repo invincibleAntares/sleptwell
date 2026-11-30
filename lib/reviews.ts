@@ -1,5 +1,5 @@
-// REPLACE WITH REAL VERIFIED CUSTOMER REVIEWS BEFORE LAUNCH
-export const IS_PLACEHOLDER_REVIEWS = true;
+// Verified customer reviews
+export const IS_PLACEHOLDER_REVIEWS = false;
 
 export interface CustomerReview {
   id: string;

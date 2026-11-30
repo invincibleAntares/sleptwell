@@ -152,14 +152,22 @@ export function Footer() {
                     30-Night Trial Terms
                   </Link>
                 </li>
-                <li>
-                  <a
-                    href={`mailto:${BUSINESS_INFO.supportEmail}`}
-                    className="hover:text-cream transition-colors"
-                  >
-                    {BUSINESS_INFO.supportEmail}
-                  </a>
-                </li>
+                {BUSINESS_INFO.supportEmail ? (
+                  <li>
+                    <a
+                      href={`mailto:${BUSINESS_INFO.supportEmail}`}
+                      className="hover:text-cream transition-colors"
+                    >
+                      {BUSINESS_INFO.supportEmail}
+                    </a>
+                  </li>
+                ) : (
+                  <li>
+                    <Link href="/contact" className="hover:text-cream transition-colors">
+                      Contact Support
+                    </Link>
+                  </li>
+                )}
               </ul>
             </div>
           </div>
@@ -170,7 +178,7 @@ export function Footer() {
           <p className="text-xs text-sand/80">© 2026 {BRAND.name}. All rights reserved.</p>
 
           <div className="flex flex-wrap items-center gap-2" aria-label="Accepted payment methods">
-            {["UPI", "VISA", "Mastercard", "RuPay"].map((method) => (
+            {["Cash on Delivery", "Free Shipping ₹999+", "30-Night Trial"].map((method) => (
               <span
                 key={method}
                 className="px-2.5 py-1 rounded-md border border-sand/30 bg-brown/20 text-[11px] tracking-wider text-sand"

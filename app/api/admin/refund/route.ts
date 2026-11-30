@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
+import { isAdminAuthorized } from "@/lib/server/adminAuth";
 import { getOrderById } from "@/lib/server/db";
 import { getRazorpayConfig } from "@/lib/server/env";
 
 export async function POST(req: Request) {
-  const expected = process.env.ADMIN_PASSWORD || "change_me";
-  const provided = req.headers.get("x-admin-password") || "";
-  if (provided !== expected) {
+  if (!isAdminAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

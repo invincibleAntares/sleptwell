@@ -87,13 +87,22 @@ export default function PrivacyPolicyPage() {
       <section id="contact" className="space-y-2 scroll-mt-28">
         <h2 className="font-serif text-2xl text-espresso">6. Privacy Contact</h2>
         <p>
-          For any privacy request or question about your data, write to us at{" "}
-          <a
-            href={`mailto:${BUSINESS_INFO.supportEmail}`}
-            className="underline text-espresso hover:text-caramel"
-          >
-            {BUSINESS_INFO.supportEmail}
+          For any privacy request or question about your data, reach out via our{" "}
+          <a href="/contact" className="underline text-espresso hover:text-caramel">
+            Contact page
           </a>
+          {BUSINESS_INFO.supportEmail ? (
+            <>
+              {" "}
+              or write to us at{" "}
+              <a
+                href={`mailto:${BUSINESS_INFO.supportEmail}`}
+                className="underline text-espresso hover:text-caramel"
+              >
+                {BUSINESS_INFO.supportEmail}
+              </a>
+            </>
+          ) : null}
           .
         </p>
       </section>

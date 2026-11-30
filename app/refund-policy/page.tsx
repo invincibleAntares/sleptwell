@@ -48,14 +48,11 @@ export default function RefundPolicyPage() {
         <h2 className="font-serif text-2xl text-espresso">3. How to Start a Return</h2>
         <ol className="list-decimal pl-5 space-y-1.5">
           <li>
-            Email{" "}
-            <a
-              href={`mailto:${BUSINESS_INFO.supportEmail}`}
-              className="underline text-espresso hover:text-caramel"
-            >
-              {BUSINESS_INFO.supportEmail}
+            Send a request via our{" "}
+            <a href="/contact" className="underline text-espresso hover:text-caramel">
+              Contact page
             </a>{" "}
-            with your Order ID (e.g. SW-10421) and a short note.
+            with your Order ID (e.g. SW-20261130-1234) and a short note.
           </li>
           <li>We schedule a reverse pickup from your address within 2 to 3 business days.</li>
           <li>Pack the pillow in its original bag or any secure outer wrap for the courier.</li>
@@ -66,9 +63,9 @@ export default function RefundPolicyPage() {
       <section id="refunds" className="space-y-2 scroll-mt-28">
         <h2 className="font-serif text-2xl text-espresso">4. Refund Timelines &amp; Method</h2>
         <p>
-          Prepaid orders (UPI, cards, netbanking) are refunded to your{" "}
-          <strong>original payment method</strong> within 5 to 7 business days after pickup
-          verification.
+          For Cash on Delivery (COD) orders, we send a secure payout link or UPI transfer to your
+          nominated account within 5 to 7 business days after pickup verification. Prepaid orders
+          are refunded to your <strong>original payment method</strong>.
         </p>
       </section>
 

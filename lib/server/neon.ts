@@ -72,6 +72,7 @@ export async function ensureNeonSchema(): Promise<void> {
       customer_phone TEXT NOT NULL,
       shipping_address JSONB NOT NULL,
       tracking_stage TEXT NOT NULL DEFAULT 'Placed',
+      tracking_url TEXT,
       estimated_delivery TEXT NOT NULL DEFAULT '1–3 business days',
       post_payment_done BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -82,6 +83,19 @@ export async function ensureNeonSchema(): Promise<void> {
 
   await neonQuery(`
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS idempotency_key TEXT UNIQUE;
+  `);
+
+  await neonQuery(`
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking_url TEXT;
+  `);
+
+  await neonQuery(`
+    CREATE TABLE IF NOT EXISTS admins (
+      id SERIAL PRIMARY KEY,
+      email TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
   `);
 
   await neonQuery(`

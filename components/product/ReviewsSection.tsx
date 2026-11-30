@@ -555,7 +555,7 @@ export function ReviewsSection() {
                   type="text"
                   value={rOrderId}
                   onChange={(e) => setROrderId(e.target.value)}
-                  placeholder="Order ID (optional, e.g. SW-10421)"
+                  placeholder="Order ID (optional, e.g. SW-20261130-1234)"
                   className="min-h-[44px] px-4 rounded-full border border-sand bg-white-warm text-sm text-espresso focus:border-caramel focus:outline-none"
                 />
               </div>

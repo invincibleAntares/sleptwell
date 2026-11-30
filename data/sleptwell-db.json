@@ -69,46 +69,10 @@
       "razorpayOrderId": "order_sim_f669364f78ad",
       "status": "PAID",
       "trackingStage": "Placed",
-      "estimatedDelivery": "3–5 business days",
+      "estimatedDelivery": "1–3 business days",
       "createdAt": "2026-11-27T17:13:56.389Z",
       "updatedAt": "2026-11-27T17:14:00.687Z",
       "razorpayPaymentId": "pay_sim_1795799640687"
-    },
-    {
-      "orderId": "SW-10421",
-      "items": [
-        {
-          "id": "sleptwell-oem-pillow",
-          "name": "SleptWell Japanese Neck-Support Pillow",
-          "variant": "Standard OEM Size · Dual-Height Contour",
-          "quantity": 1,
-          "unitPrice": 1499,
-          "lineTotal": 1499
-        }
-      ],
-      "address": {
-        "name": "Ananya Deshmukh",
-        "email": "demo@sleptwell.in",
-        "phone": "9876543210",
-        "addressLine": "14, Koregaon Park Lane 5",
-        "pincode": "411001",
-        "city": "Pune",
-        "state": "Maharashtra"
-      },
-      "subtotal": 1499,
-      "couponCode": "SLEEP10",
-      "discountAmount": 150,
-      "shippingFee": 0,
-      "codFee": 0,
-      "total": 1349,
-      "paymentMethod": "online",
-      "razorpayOrderId": "order_demo_10421",
-      "razorpayPaymentId": "pay_demo_10421",
-      "status": "PAID",
-      "trackingStage": "Shipped",
-      "estimatedDelivery": "3–5 business days",
-      "createdAt": "2026-11-24T09:30:00.000Z",
-      "updatedAt": "2026-11-25T14:10:00.000Z"
     }
   ],
   "webhookEvents": [],
@@ -154,5 +118,12 @@
     }
   ],
   "reviews": [],
-  "helpfulVotes": {}
+  "helpfulVotes": {},
+  "admins": [
+    {
+      "email": "kumarabhishek2928@gmail.com",
+      "passwordHash": "scrypt$725d7bac17b038628b6faf282f16c7b5$d83844c7a38c6d9b56224d01e2abd568ffbd24d98d29dd594d6e3c3f12f1fb40366cd59ea44849f11a8579437bea07c073770d84041f76a3e341801784f2ebe8",
+      "createdAt": "2026-11-30T18:15:06.111Z"
+    }
+  ]
 }

@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
+import { createOrderAccessToken } from "@/lib/server/adminAuth";
 import {
   getOrderById,
   getOrderByRazorpayOrderId,
@@ -52,7 +53,11 @@ export async function POST(req: Request) {
       source: "callback",
     });
     if (paidOrder) await runPostPaymentOnce(paidOrder);
-    return NextResponse.json({ verified: true, our_order_id: order.orderId });
+    return NextResponse.json({
+      verified: true,
+      our_order_id: order.orderId,
+      order_token: createOrderAccessToken(order.orderId),
+    });
   }
 
   if (!body.razorpay_order_id || !body.razorpay_payment_id || !body.razorpay_signature) {
@@ -112,5 +117,9 @@ export async function POST(req: Request) {
   });
   if (paidOrder) await runPostPaymentOnce(paidOrder);
 
-  return NextResponse.json({ verified: true, our_order_id: order.orderId });
+  return NextResponse.json({
+    verified: true,
+    our_order_id: order.orderId,
+    order_token: createOrderAccessToken(order.orderId),
+  });
 }

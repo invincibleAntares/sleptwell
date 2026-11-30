@@ -10,6 +10,7 @@ interface TrackResult {
   orderId: string;
   status: string;
   trackingStage: (typeof STAGES)[number];
+  trackingUrl?: string | null;
   estimatedDelivery: string;
   city: string;
   state: string;
@@ -74,7 +75,7 @@ export default function TrackOrderPage() {
             type="text"
             value={orderId}
             onChange={(e) => setOrderId(e.target.value)}
-            placeholder="Order ID (e.g. SW-10421)"
+            placeholder="Order ID (e.g. SW-20261130-1234)"
             aria-label="Order ID"
             className="min-h-[46px] px-4 rounded-full border border-sand bg-cream text-sm text-espresso focus:border-caramel focus:outline-none"
           />
@@ -139,6 +140,19 @@ export default function TrackOrderPage() {
               );
             })}
           </div>
+
+          {result.trackingUrl && (
+            <div className="pt-2 text-center">
+              <a
+                href={result.trackingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[42px] px-6 rounded-full bg-espresso text-cream text-xs uppercase tracking-[0.12em] font-semibold items-center hover:bg-brown transition-colors"
+              >
+                Open Live Courier Tracking &rarr;
+              </a>
+            </div>
+          )}
         </div>
       )}
     </div>

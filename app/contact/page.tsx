@@ -31,16 +31,26 @@ export default function ContactPage() {
 
         <aside className="lg:col-span-5 space-y-5">
           <div className="p-6 rounded-2xl bg-beige/70 border border-sand space-y-4 text-sm">
+            {BUSINESS_INFO.supportEmail && (
+              <div>
+                <p className="text-xs uppercase tracking-[0.12em] text-caramel font-medium">
+                  Support Email
+                </p>
+                <a
+                  href={`mailto:${BUSINESS_INFO.supportEmail}`}
+                  className="text-base font-medium text-espresso hover:text-caramel"
+                >
+                  {BUSINESS_INFO.supportEmail}
+                </a>
+              </div>
+            )}
             <div>
               <p className="text-xs uppercase tracking-[0.12em] text-caramel font-medium">
-                Support Email
+                Support Form
               </p>
-              <a
-                href={`mailto:${BUSINESS_INFO.supportEmail}`}
-                className="text-base font-medium text-espresso hover:text-caramel"
-              >
-                {BUSINESS_INFO.supportEmail}
-              </a>
+              <p className="text-brown">
+                Use the message form on this page with your Order ID for fastest assistance.
+              </p>
             </div>
             <div>
               <p className="text-xs uppercase tracking-[0.12em] text-caramel font-medium">
