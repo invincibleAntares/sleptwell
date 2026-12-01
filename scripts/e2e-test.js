@@ -47,7 +47,7 @@ async function deleteTestOrderFromNeon(orderId) {
       "Neon-Connection-String": conn,
     },
     body: JSON.stringify({
-      query: "DELETE FROM orders WHERE order_id = $1",
+      query: "DELETE FROM orders WHERE id = $1",
       params: [orderId],
     }),
   });

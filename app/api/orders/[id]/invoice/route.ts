@@ -29,10 +29,15 @@ export async function GET(
 
   const hasAdmin = isAdminAuthorized(req);
   const hasToken = verifyOrderAccessToken(order.orderId, token);
+  const orderEmail = (order.address?.email || "").trim().toLowerCase();
+  const orderPhone = (order.address?.phone || "").replace(/\D/g, "");
+  const contactDigits = contact.replace(/\D/g, "");
   const hasContact =
     Boolean(contact) &&
-    (order.address.email.toLowerCase() === contact ||
-      order.address.phone === contact.replace(/\D/g, ""));
+    ((Boolean(orderEmail) && orderEmail === contact) ||
+      (Boolean(orderPhone) &&
+        contactDigits.length >= 10 &&
+        orderPhone.slice(-10) === contactDigits.slice(-10)));
 
   if (!hasAdmin && !hasToken && !hasContact) {
     return new NextResponse("Unauthorized", { status: 401 });
@@ -72,7 +77,7 @@ export async function GET(
         <strong>TAX INVOICE</strong><br>
         Order: ${order.orderId}<br>
         Date: ${new Date(order.createdAt).toLocaleDateString("en-IN")}<br>
-        Status: ${order.status}
+        Status: ${order.status === "PENDING_COD" ? "Cash on Delivery (Pending)" : escapeHtml(order.status)}
       </div>
     </div>
 

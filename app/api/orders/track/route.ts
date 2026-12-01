@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   }
 
   const { searchParams } = new URL(req.url);
-  const orderId = (searchParams.get("orderId") || "").trim().toUpperCase();
+  const orderId = (searchParams.get("orderId") || "").trim().replace(/^#/, "").toUpperCase();
   const contact = (searchParams.get("contact") || "").trim().toLowerCase();
 
   if (!orderId || !contact) {
@@ -31,8 +31,16 @@ export async function GET(req: Request) {
     );
   }
 
-  const emailMatches = order.address.email.toLowerCase() === contact;
-  const phoneMatches = order.address.phone === contact.replace(/\D/g, "");
+  const orderEmail = (order.address?.email || "").trim().toLowerCase();
+  const orderPhone = (order.address?.phone || "").replace(/\D/g, "");
+  const contactDigits = contact.replace(/\D/g, "");
+
+  const emailMatches = Boolean(orderEmail) && orderEmail === contact;
+  const phoneMatches =
+    Boolean(orderPhone) &&
+    contactDigits.length >= 10 &&
+    orderPhone.slice(-10) === contactDigits.slice(-10);
+
   if (!emailMatches && !phoneMatches) {
     return NextResponse.json(
       { error: "That email or phone number doesn't match this order." },
