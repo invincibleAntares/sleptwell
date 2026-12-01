@@ -200,6 +200,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
 ];
 
-export function formatINR(amount: number): string {
-  return `₹${amount.toLocaleString("en-IN")}`;
+export function formatINR(amount: number | null | undefined): string {
+  const safe = typeof amount === "number" && Number.isFinite(amount) ? amount : 0;
+  return `₹${safe.toLocaleString("en-IN")}`;
 }

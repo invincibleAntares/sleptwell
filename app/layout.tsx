@@ -9,6 +9,7 @@ import { Footer } from "@/components/Footer";
 import { GlobalModals } from "@/components/GlobalModals";
 import { FloatingWidgets } from "@/components/FloatingWidgets";
 import { CookieBanner } from "@/components/CookieBanner";
+import { MetaPixel } from "@/components/MetaPixel";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BUSINESS_INFO.siteUrl),
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <FloatingWidgets />
           <CookieBanner />
         </StoreProvider>
+        <MetaPixel />
       </body>
     </html>
   );

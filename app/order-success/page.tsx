@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { formatINR } from "@/lib/config";
+import { trackPurchaseOnce } from "@/lib/metaPixel";
 import { CheckIcon } from "@/components/Icons";
 
 interface OrderSummary {
@@ -27,8 +28,11 @@ function OrderSuccessContent() {
     if (!orderId || !token) return;
     fetch(`/api/orders/${encodeURIComponent(orderId)}?token=${encodeURIComponent(token)}`)
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data) setOrder(data);
+      .then((data: OrderSummary | null) => {
+        if (data) {
+          setOrder(data);
+          trackPurchaseOnce(data);
+        }
       })
       .catch(() => {});
   }, [orderId, token]);

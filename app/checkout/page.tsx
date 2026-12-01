@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BRAND, IMAGES, PRODUCT, formatINR } from "@/lib/config";
+import { trackAddPaymentInfo, trackInitiateCheckout } from "@/lib/metaPixel";
 import { LocationPicker } from "@/components/LocationPicker";
 import { STORAGE_BUYNOW_KEY, useStore, type CartItem } from "@/components/StoreProvider";
 
@@ -191,6 +192,16 @@ export default function CheckoutPage() {
   const codFee = paymentMethod === "cod" && BRAND.codEnabled ? BRAND.codFee : 0;
   const grandTotal = afterDiscount + shippingFee + codFee;
 
+  const checkoutTrackedRef = useRef(false);
+  useEffect(() => {
+    if (checkoutTrackedRef.current || activeItems.length === 0) return;
+    checkoutTrackedRef.current = true;
+    trackInitiateCheckout(
+      activeItems.map((i) => ({ id: i.id, quantity: i.quantity, price: i.price })),
+      grandTotal
+    );
+  }, [activeItems, grandTotal]);
+
   const openRazorpayModal = async (orderData: {
     key_id: string;
     razorpay_order_id: string;
@@ -275,6 +286,11 @@ export default function CheckoutPage() {
     }
 
     setSubmitting(true);
+    trackAddPaymentInfo(
+      activeItems.map((i) => ({ id: i.id, quantity: i.quantity, price: i.price })),
+      grandTotal,
+      paymentMethod
+    );
     try {
       const res = await fetch("/api/payment/create-order", {
         method: "POST",

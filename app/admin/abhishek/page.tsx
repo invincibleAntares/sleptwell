@@ -409,7 +409,7 @@ export default function AdminDashboardPage() {
                         </span>
                       </div>
                       <p className="text-xs text-brown mt-1">
-                        {new Date(order.createdAt).toLocaleString("en-IN")} ·{" "}
+                        {order.createdAt ? new Date(order.createdAt).toLocaleString("en-IN") : "—"} ·{" "}
                         {order.items.map((i) => `${i.name} × ${i.quantity}`).join(", ")}
                         {order.couponCode ? ` · Coupon: ${order.couponCode}` : ""}
                       </p>

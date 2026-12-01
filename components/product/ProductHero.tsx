@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BRAND, IMAGES, PRODUCT, formatINR } from "@/lib/config";
 import { useStore } from "@/components/StoreProvider";
+import { trackViewContent } from "@/lib/metaPixel";
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, StarsRow } from "@/components/Icons";
 
 export function ProductHero() {
@@ -19,6 +20,10 @@ export function ProductHero() {
 
   const mainButtonsRef = useRef<HTMLDivElement | null>(null);
   const [showStickyBar, setShowStickyBar] = useState(false);
+
+  useEffect(() => {
+    trackViewContent({ id: PRODUCT.id, name: PRODUCT.name, price: PRODUCT.price });
+  }, []);
 
   useEffect(() => {
     const el = mainButtonsRef.current;

@@ -14,7 +14,7 @@ export async function GET(req: Request) {
     activeRevenueInr: Math.round(
       orders
         .filter((o) => o.status === "PAID" || o.status === "PENDING_COD")
-        .reduce((sum, o) => sum + o.totalPaise, 0) / 100
+        .reduce((sum, o) => sum + (Number(o.totalPaise) || 0), 0) / 100
     ),
     pendingCodCount: orders.filter((o) => o.status === "PENDING_COD").length,
     paidCount: orders.filter((o) => o.status === "PAID").length,

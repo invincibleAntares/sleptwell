@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/config";
+import { trackAddToCart } from "@/lib/metaPixel";
 
 export interface CartItem {
   key: string;
@@ -156,6 +157,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         return [...prev, { ...item, quantity }];
       });
       if (openDrawer) setIsCartOpen(true);
+      trackAddToCart(item, quantity);
       showToast("Added to your bag.", "success");
     },
     [showToast]
@@ -233,6 +235,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (buyNowItems?: CartItem[]) => {
       setIsCartOpen(false);
       if (buyNowItems && buyNowItems.length > 0) {
+        for (const item of buyNowItems) {
+          trackAddToCart(item, item.quantity);
+        }
         safeSetStorage(STORAGE_BUYNOW_KEY, JSON.stringify(buyNowItems));
         router.push("/checkout?mode=buynow");
       } else {
